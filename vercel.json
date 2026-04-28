@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/rank2", "destination": "/rank2.html" },
+    { "source": "/rank", "destination": "/rank" }
+  ],
+  "headers": [
+    { "source": "/rank2", "headers": [{ "key": "Content-Type", "value": "text/html; charset=utf-8" }] },
+    { "source": "/rank2.html", "headers": [{ "key": "Content-Type", "value": "text/html; charset=utf-8" }] },
+    { "source": "/rank", "headers": [{ "key": "Content-Type", "value": "text/html; charset=utf-8" }] }
+  ]
+}

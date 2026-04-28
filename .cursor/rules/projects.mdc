@@ -1,0 +1,34 @@
+---
+description: Web vs mobile project structure - keep logic in sync without mixing them
+alwaysApply: true
+---
+
+# LiveFPL Projects
+
+This workspace contains two related projects. Never mix their tech stacks or file paths.
+
+## Web (this workspace root)
+
+- **Path**: `remix-of-livefpl-modern-view-main` (or workspace root)
+- **Stack**: Vite, React, TypeScript, Tailwind, shadcn/ui
+- **Key files**:
+  - `src/services/threats-processor.ts` – threat calculation, `processThreats`, `getThreatsByPosition`
+  - `src/services/fpl-data-transformer.ts` – DCT/API data transformation
+  - `src/components/threats/ThreatsTeamPitch.tsx` – threats pitch UI
+  - `src/components/rank/RankGainsPitch.tsx` – rank gains pitch UI
+  - `src/types/fpl-data.ts` – types (UnifiedThreat, RankGainsPlayer, etc.)
+
+## Mobile (sibling project)
+
+- **Path**: `LiveFPL App` (in Documents, sibling to LiveFPL Modern Lovable)
+- **Stack**: React Native, Expo, JavaScript
+- **Key files**:
+  - `Rank.js` – rank display logic
+  - `threats.js` – threats UI/logic
+
+## When syncing logic
+
+- Use **full paths** in requests: e.g. "sync `threats.js` with `src/services/threats-processor.ts`"
+- **Source of truth**: Web (TypeScript) for calculations; adapt to mobile (JS) when porting
+- Do not copy web-only dependencies (Tailwind, shadcn) into mobile
+- Do not copy mobile-only APIs (RN components, Expo) into web

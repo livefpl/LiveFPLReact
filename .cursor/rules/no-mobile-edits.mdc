@@ -1,0 +1,13 @@
+---
+description: Do not modify the mobile app (LiveFPL App)
+alwaysApply: true
+---
+
+# No Edits to Mobile App
+
+**Do not change any code in the mobile app.**
+
+- The mobile app is the **LiveFPL App** project (React Native, Expo, sibling to this repo).
+- Do not create, edit, or delete files under the LiveFPL App path.
+- If the user asks for changes in the mobile app, decline and explain that this workspace is configured to avoid editing the mobile app. Suggest they open the LiveFPL App workspace to make those changes.
+- Reading or referencing mobile app files for context (e.g. to compare with web logic) is allowed; making edits is not.

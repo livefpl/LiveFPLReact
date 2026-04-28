@@ -1,0 +1,42 @@
+---
+description: Add full translations for every new feature
+alwaysApply: true
+---
+
+# Translations for New Features
+
+Any new feature that introduces user-facing text must include translations for all supported languages.
+
+## Supported Languages
+
+- **en** – English
+- **es** – Spanish
+- **ar** – Arabic
+- **fr** – French
+- **de** – German
+- **no** – Norwegian
+- **sv** – Swedish
+- **pl** – Polish
+- **nl** – Dutch
+- **id** – Indonesian
+- **th** – Thai
+
+## Process
+
+1. Add new translation keys to `src/contexts/LanguageContext.tsx` in the `translations` object.
+2. Use `t('key.path')` from `useLanguage()` in components instead of hardcoded strings.
+3. Every new key must have at least the core five languages (en, es, ar, fr, de). The six additional languages (no, sv, pl, nl, id, th) are optional; when missing, the app falls back to English.
+
+```typescript
+// ✅ GOOD – core languages
+'feature.newLabel': { en: 'New Label', es: 'Nueva Etiqueta', ar: 'التسمية الجديدة', fr: 'Nouvelle Étiquette', de: 'Neues Etikett' },
+
+// ✅ GOOD – with optional extra languages
+'feature.newLabel': { en: 'New Label', es: '...', ar: '...', fr: '...', de: '...', no: '...', sv: '...' },
+
+// ❌ BAD – missing core languages
+'feature.newLabel': { en: 'New Label' },
+```
+
+4. Group keys by section (e.g. `nav.*`, `section.*`, `feature.*`) and keep related keys together.
+5. Use existing entries as reference for style and tone when adding new ones.
