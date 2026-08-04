@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Prices2 from "./pages/Prices2";
 import Games from "./pages/Games";
+import Planner2 from "./pages/Planner2";
 import { Ramp } from "@/components/ads/Ramp";
 import { PlayerMagnifyProvider } from "@/contexts/PlayerMagnifyContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -33,6 +34,10 @@ const App = () => (
               <Route path="/games" element={<Games />} />
               <Route path="/games.html" element={<Games />} />
               <Route path="/games2.html" element={<Games />} />
+              <Route path="/plan" element={<Planner2 />} />
+              <Route path="/planner" element={<Planner2 />} />
+              <Route path="/planner2" element={<Planner2 />} />
+              <Route path="/planner2.html" element={<Planner2 />} />
               <Route path="/:id" element={<Index />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

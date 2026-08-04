@@ -48,7 +48,8 @@ export function Header() {
 
   const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
 
-  const isRank = pathname === '/' || (/^\/[^/]+$/.test(pathname) && !pathname.startsWith('/prices') && !pathname.startsWith('/games'));
+  const isPlanner = pathname.startsWith('/plan') || pathname.startsWith('/planner');
+  const isRank = pathname === '/' || (/^\/[^/]+$/.test(pathname) && !pathname.startsWith('/prices') && !pathname.startsWith('/games') && !isPlanner);
   const isPrices = pathname.startsWith('/prices');
   const isGames = pathname.startsWith('/games');
 
@@ -107,47 +108,15 @@ export function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <a href={`${BASE}/prices`} className={cn(navLinkClass, isPrices && navLinkActiveClass)} aria-current={isPrices ? 'page' : undefined}>
-              <DollarSign className="h-4 w-4" />
-              <span>{t('nav.prices')}</span>
-            </a>
-
-            <a href={`${BASE}/plan`} className={navLinkClass}>
+            <a href="/planner" className={cn(navLinkClass, isPlanner && navLinkActiveClass)} aria-current={isPlanner ? 'page' : undefined}>
               <Calendar className="h-4 w-4" />
               <span>{t('nav.planner')}</span>
             </a>
 
-            <a href={`${BASE}/games`} className={cn(navLinkClass, isGames && navLinkActiveClass)} aria-current={isGames ? 'page' : undefined}>
-              <SoccerBallIcon className="h-4 w-4" />
-              <span>{t('nav.games')}</span>
+            <a href={`${BASE}/prices`} className={cn(navLinkClass, isPrices && navLinkActiveClass)} aria-current={isPrices ? 'page' : undefined}>
+              <DollarSign className="h-4 w-4" />
+              <span>{t('nav.prices')}</span>
             </a>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className={cn(navLinkClass, 'cursor-pointer border-0 bg-transparent')}>
-                  <BarChart2 className="h-4 w-4" />
-                  <span>{t('nav.stats')}</span>
-                  <ChevronDown className="h-3.5 w-3 opacity-60" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-52">
-                <DropdownMenuItem asChild>
-                  <a href={`${BASE}/EO`}>{t('nav.eo')}</a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a href={`${BASE}/rank_tiers`}>{t('nav.rankTierInfo')}</a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a href={`${BASE}/combos`}>{t('nav.combos')}</a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a href={`${BASE}/chips`}>{t('nav.chips')}</a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a href={`${BASE}/dgw`}>{t('nav.dgw')}</a>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -177,6 +146,38 @@ export function Header() {
                     </a>
                   </DropdownMenuItem>
                 </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <a href={`${BASE}/games`} className={cn(navLinkClass, 'hidden lg:flex', isGames && navLinkActiveClass)} aria-current={isGames ? 'page' : undefined}>
+              <SoccerBallIcon className="h-4 w-4" />
+              <span>{t('nav.games')}</span>
+            </a>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className={cn(navLinkClass, 'hidden lg:flex cursor-pointer border-0 bg-transparent')}>
+                  <BarChart2 className="h-4 w-4" />
+                  <span>{t('nav.stats')}</span>
+                  <ChevronDown className="h-3.5 w-3 opacity-60" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-52">
+                <DropdownMenuItem asChild>
+                  <a href={`${BASE}/EO`}>{t('nav.eo')}</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`${BASE}/rank_tiers`}>{t('nav.rankTierInfo')}</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`${BASE}/combos`}>{t('nav.combos')}</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`${BASE}/chips`}>{t('nav.chips')}</a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`${BASE}/dgw`}>{t('nav.dgw')}</a>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </nav>
@@ -244,7 +245,7 @@ export function Header() {
           </div>
       </div>
 
-      {/* Mobile: tab bar directly below the top bar (Rank / Leagues / Prices / Games / Mobile App) */}
+      {/* Mobile: tab bar (Rank / Leagues / Planner / Prices / Mobile App) — Games in More */}
       <nav
         className="site-mobile-tabs md:hidden flex items-center justify-around border-t border-border bg-background px-0.5 min-h-[2.5rem]"
         aria-label={t('nav.mainNavigation')}
@@ -257,13 +258,13 @@ export function Header() {
           <Trophy className="h-4 w-4 shrink-0" />
           <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.leagues')}</span>
         </a>
+        <a href="/planner" className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5', isPlanner && navLinkMobileActiveClass)} aria-current={isPlanner ? 'page' : undefined}>
+          <Calendar className="h-4 w-4 shrink-0" />
+          <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.planner')}</span>
+        </a>
         <a href={`${BASE}/prices`} className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5', isPrices && navLinkMobileActiveClass)} aria-current={isPrices ? 'page' : undefined}>
           <DollarSign className="h-4 w-4 shrink-0" />
           <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.pricesShort')}</span>
-        </a>
-        <a href={`${BASE}/games`} className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5', isGames && navLinkMobileActiveClass)} aria-current={isGames ? 'page' : undefined}>
-          <SoccerBallIcon className="h-4 w-4 shrink-0" />
-          <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.games')}</span>
         </a>
         <button
           type="button"
@@ -305,9 +306,9 @@ export function Header() {
               <SheetTitle className="text-left">{t('nav.more')}</SheetTitle>
             </SheetHeader>
             <div className="grid gap-1 py-4">
-              <a href={`${BASE}/plan`} className="flex items-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-lg" onClick={() => setMoreOpen(false)}>
-                <Calendar className="h-4 w-4" />
-                {t('nav.planner')}
+              <a href={`${BASE}/games`} className={cn('flex items-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-lg', isGames && 'text-foreground font-semibold bg-accent/50')} onClick={() => setMoreOpen(false)}>
+                <SoccerBallIcon className="h-4 w-4" />
+                {t('nav.games')}
               </a>
               <a href={`${BASE}/EO`} className="flex items-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-lg" onClick={() => setMoreOpen(false)}>{t('nav.eo')}</a>
               <a href={`${BASE}/rank_tiers`} className="flex items-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-lg" onClick={() => setMoreOpen(false)}>{t('nav.rankTierInfo')}</a>

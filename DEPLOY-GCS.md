@@ -13,6 +13,7 @@ This produces a `dist/` folder with:
 - `rank2.html` – main entry point
 - `prices2.html` – prices page
 - `games2.html` – games page
+- `planner` / `planner2.html` – transfer planner page
 - `assets/` – JS and CSS chunks
 
 ## Upload to GCS
@@ -33,7 +34,7 @@ gsutil -m cp -r dist/* gs://YOUR_BUCKET_NAME/
 
 ### Why `/rank` must be uploaded with Content-Type
 
-Extensionless files (e.g. `rank`) get default GCS Content-Type (`application/octet-stream`) when uploaded via `rsync`. Browsers then offer them as downloads instead of rendering HTML. The deploy script overwrites `rank`, `rank2`, `prices2.html`, and `games2.html` with `gsutil cp -h "Content-Type:text/html; charset=utf-8"` so each object is stored with correct metadata from the start; `setmeta` and CDN invalidation run afterward as a backup. Without this, some users (e.g. CDN edges or caches that saw the object before metadata was fixed) can keep getting a download.
+Extensionless files (e.g. `rank`, `planner`) get default GCS Content-Type (`application/octet-stream`) when uploaded via `rsync`. Browsers then offer them as downloads instead of rendering HTML. The deploy script overwrites `rank`, `rank2`, `prices2.html`, `games2.html`, `planner`, and `planner2.html` with `gsutil cp -h "Content-Type:text/html; charset=utf-8"` so each object is stored with correct metadata from the start; `setmeta` and CDN invalidation run afterward as a backup. Without this, some users (e.g. CDN edges or caches that saw the object before metadata was fixed) can keep getting a download.
 
 ### Option 3: Use the deploy script
 
@@ -45,7 +46,7 @@ npm run deploy:gcs
 
 ## Access the app
 
-- Direct URLs: `https://storage.googleapis.com/YOUR_BUCKET_NAME/rank2.html`, `.../games2.html`, `.../prices2.html`
+- Direct URLs: `https://storage.googleapis.com/YOUR_BUCKET_NAME/rank2.html`, `.../games2.html`, `.../prices2.html`, `.../planner`, `.../planner2.html`
 - Or your custom domain if configured.
 
 ## SPA routing (optional)

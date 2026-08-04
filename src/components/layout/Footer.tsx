@@ -59,7 +59,7 @@ export function Footer() {
 
           <div className="flex flex-col min-w-[140px]">
             <h4 className="text-base font-bold mb-4">{t('footer.planningTools')}</h4>
-            <a href={`${BASE}/myteam`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Transfer Planner</a>
+            <a href="/planner" className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Transfer Planner</a>
             <a href={`${BASE}/ticker`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Season Ticker</a>
           </div>
 

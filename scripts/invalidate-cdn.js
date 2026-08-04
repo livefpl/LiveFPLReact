@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * CDN cache invalidation via Compute REST API.
  * Bypasses gcloud - uses access token directly (avoids GlobalOperationsService.Get 401).
@@ -14,7 +14,7 @@ const projectIdx = args.indexOf('--project');
 const project = projectIdx >= 0 ? args[projectIdx + 1] : null;
 
 const urlMap = 'http-lb';
-const paths = ['/rank', '/rank2.html', '/rank2', '/prices2.html', '/games2.html', '/Pitch.svg'];
+const paths = ['/rank', '/rank2.html', '/rank2', '/prices2.html', '/games2.html', '/planner', '/planner2.html', '/Pitch.svg', '/fixture-kickoffs.json'];
 
 async function main() {
   const proj = project || execSync('gcloud config get-value project', { encoding: 'utf8' }).trim().replace(/\s*\(unset\).*/, '');

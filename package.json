@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node -e \"const fs=require('fs'); fs.copyFileSync('dist/rank2.html','dist/rank'); fs.copyFileSync('dist/rank2.html','dist/rank2');\"",
+    "build": "node scripts/fetch-fixture-kickoffs.js && vite build && node -e \"const fs=require('fs'); fs.copyFileSync('dist/rank2.html','dist/rank'); fs.copyFileSync('dist/rank2.html','dist/rank2'); fs.copyFileSync('dist/planner2.html','dist/planner');\"",
+    "fetch:kickoffs": "node scripts/fetch-fixture-kickoffs.js",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "build:gcs": "npm run build",
-    "deploy:gcs": "npm run build:gcs && gsutil -m rsync -r dist gs://livefpl && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/rank gs://livefpl/rank && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/rank2 gs://livefpl/rank2 && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/prices2.html gs://livefpl/prices2.html && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/games2.html gs://livefpl/games2.html && gsutil setmeta -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" gs://livefpl/rank gs://livefpl/rank2.html gs://livefpl/rank2 gs://livefpl/prices2.html gs://livefpl/games2.html && node scripts/invalidate-cdn.js",
+    "deploy:gcs": "npm run build:gcs && gsutil -m rsync -r dist gs://livefpl && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/rank gs://livefpl/rank && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/rank2 gs://livefpl/rank2 && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/prices2.html gs://livefpl/prices2.html && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/games2.html gs://livefpl/games2.html && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/planner gs://livefpl/planner && gsutil -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" cp dist/planner2.html gs://livefpl/planner2.html && gsutil setmeta -h \"Content-Type:text/html; charset=utf-8\" -h \"Cache-Control:public, max-age=0, must-revalidate\" gs://livefpl/rank gs://livefpl/rank2.html gs://livefpl/rank2 gs://livefpl/prices2.html gs://livefpl/games2.html gs://livefpl/planner gs://livefpl/planner2.html && node scripts/invalidate-cdn.js",
     "deploy:invalidate": "node scripts/invalidate-cdn.js"
   },
   "dependencies": {
