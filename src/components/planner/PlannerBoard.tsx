@@ -29,9 +29,6 @@ import { GwFixturesPanel } from './GwFixturesPanel';
 import { EoHelpDialog } from './EoHelpDialog';
 import { PredictedEoListDialog } from './PredictedEoListDialog';
 import {
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
   Settings,
   BarChart2,
   List,
@@ -44,7 +41,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -63,7 +59,6 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
   const [actionPid, setActionPid] = useState<number | null>(null);
   const [chipsOpen, setChipsOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
-  const [tickerOpen, setTickerOpen] = useState(false);
   const [tickerLookahead, setTickerLookahead] = useState(5);
   const [dangersOpen, setDangersOpen] = useState(false);
   const [plansOpen, setPlansOpen] = useState(false);
@@ -85,6 +80,7 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
   const [fdrEditorDraft, setFdrEditorDraft] = useState<Record<string, number>>({});
   const [eoHelpOpen, setEoHelpOpen] = useState(false);
   const [xEoListOpen, setXEoListOpen] = useState(false);
+  const [xEoTeamFilter, setXEoTeamFilter] = useState<string | null>(null);
 
   const ratingRgb = useMemo(
     () => buildRatingRgbFromBase(p.fdrRatingsBase),
@@ -160,7 +156,7 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
     const miniGWs = fixtureGWs.slice(1, 4);
 
     const showEoBar = p.showPredictedEo && p.predictedEos != null;
-    const showMiniRow = !showEoBar && p.showMinis && miniGWs.length > 0;
+    const showMiniRow = p.showMinis && miniGWs.length > 0;
 
     const predEoRaw = p.predictedEos?.[String(pid)] ?? p.predictedEos?.[pid];
     const predEoFrac = Number(predEoRaw);
@@ -292,12 +288,20 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
           {displayMoney(p.getSellPriceTenths(pid))}
         </div>
 
-        {/* xEO bar or mini fixtures */}
-        {showEoBar ? (
-          <div className="w-full text-[8px] leading-[12px] text-center truncate rounded-b-[4px] bg-lime-200 text-black dark:bg-[#243B5A] dark:text-white">
+        {/* xEO (optional) */}
+        {showEoBar && (
+          <div
+            className={cn(
+              'w-full text-[8px] leading-[12px] text-center truncate bg-lime-200 text-black dark:bg-[#243B5A] dark:text-white',
+              !showMiniRow && 'rounded-b-[4px]'
+            )}
+          >
             {eoEmoji ? `${predEoLabel} ${eoEmoji}` : predEoLabel}
           </div>
-        ) : showMiniRow ? (
+        )}
+
+        {/* Mini fixtures (optional) */}
+        {showMiniRow && (
           <div className="w-full flex rounded-b-[4px] overflow-hidden">
             {miniGWs.map((g) =>
               g.isBlank ? (
@@ -319,7 +323,7 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
               )
             )}
           </div>
-        ) : null}
+        )}
       </div>
     );
   };
@@ -448,6 +452,10 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
     setFdrEditorOpen(true);
   };
 
+  const scrollToTicker = () => {
+    document.getElementById('planner-season-ticker')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const openPlayerCompare = (pidA: number | null, pidB: number | null = null) => {
     setComparePlayerA(pidA);
     setComparePlayerB(pidB);
@@ -460,7 +468,12 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
         <PredictedEoListDialog
           planner={p}
           open={xEoListOpen}
-          onOpenChange={setXEoListOpen}
+          onOpenChange={(open) => {
+            setXEoListOpen(open);
+            if (!open) setXEoTeamFilter(null);
+          }}
+          teamFilter={xEoTeamFilter}
+          onOpenAll={() => setXEoTeamFilter(null)}
           onOpenPlayerInfo={setInfoPid}
         />
         <EoHelpDialog open={eoHelpOpen} onOpenChange={setEoHelpOpen} />
@@ -471,7 +484,7 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
         {[
           { label: 'Summary', icon: List, onClick: () => setSummaryOpen(true) },
           { label: 'xDangers', icon: AlertTriangle, onClick: () => setDangersOpen(true) },
-          { label: 'Ticker', icon: Calendar, onClick: () => setTickerOpen(true) },
+          { label: 'Ticker', icon: Calendar, onClick: scrollToTicker },
           { label: 'Stats', icon: BarChart2, onClick: () => setStatsOpen(true) },
           { label: 'Plans', icon: Copy, onClick: () => setPlansOpen(true) },
           { label: 'Settings', icon: Settings, onClick: () => setSettingsOpen(true) },
@@ -484,31 +497,32 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
       </div>
 
       {/* Nav */}
-      <div className="flex items-center gap-2 justify-center">
-        <Button variant="outline" size="icon" className="h-9 w-9" disabled={gw <= p.minGw} onClick={p.goPrevGw}>
-          <ChevronLeft className="h-4 w-4" />
+      <div className="flex flex-wrap items-center gap-2 justify-center">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 px-3 text-xs font-semibold"
+          disabled={gw <= p.minGw}
+          onClick={p.goPrevGw}
+        >
+          {t('planner.previous')}
         </Button>
         <Button variant="secondary" size="sm" className="min-w-[100px] font-display font-bold" onClick={() => setGwPickerOpen(true)}>
           GW {gw}
         </Button>
-        <Button variant="outline" size="icon" className="h-9 w-9" disabled={gw >= 39} onClick={p.goNextGw}>
-          <ChevronRight className="h-4 w-4" />
-        </Button>
         <Button
           variant="outline"
-          size="icon"
-          className="h-9 w-9"
-          title="Reset from this GW"
-          onClick={() => {
-            if (confirm(`Reset planning from GW ${gw} onward?`)) p.resetFromCurrentGW();
-          }}
+          size="sm"
+          className="h-9 px-3 text-xs font-semibold"
+          disabled={gw >= 38}
+          onClick={p.goNextGw}
         >
-          <RotateCcw className="h-4 w-4" />
+          {t('planner.next')}
         </Button>
       </div>
 
       {/* Top bar */}
-      <div className="grid grid-cols-4 gap-2 text-center">
+      <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg border bg-card p-2">
           <div className="text-[10px] text-muted-foreground uppercase">Transfers</div>
           <div className="font-display font-bold text-sm">{transfersLabel}</div>
@@ -530,30 +544,6 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
             {(current?.hits || 0) > 0 ? -Math.abs(current!.hits) : 0}
           </div>
         </div>
-        <button
-          type="button"
-          className="rounded-lg border bg-card p-2 hover:bg-accent/40"
-          onClick={() => setDangersOpen(true)}
-          aria-label="Template rating — open xDangers"
-        >
-          <div className="text-[10px] text-muted-foreground uppercase">Template</div>
-          <div
-            className={cn(
-              'font-display font-bold text-sm',
-              !p.templateRating
-                ? 'text-muted-foreground'
-                : p.templateRating.pct >= 85
-                  ? 'text-emerald-500'
-                  : p.templateRating.pct >= 70
-                    ? 'text-yellow-500'
-                    : 'text-orange-500'
-            )}
-          >
-            {p.templateRating
-              ? `${p.templateRating.emoji} ${Math.round(p.templateRating.pct)}%`
-              : '—'}
-          </div>
-        </button>
       </div>
 
       {p.benchFrom != null && (
@@ -563,8 +553,8 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
       )}
 
       {/* Pitch + this-GW fixtures */}
-      <div className="flex flex-col lg:flex-row gap-3 items-stretch">
-        <div className="flex justify-center flex-1 min-w-0">
+      <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-start">
+        <div className="flex justify-center w-full lg:flex-1 min-w-0 lg:self-start">
           <div
             className="relative rounded-xl overflow-hidden border border-border shadow-sm w-full"
             style={{
@@ -581,6 +571,36 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
               className="absolute top-12 left-2 z-10 flex items-center gap-1 rounded-full bg-background/90 border px-2 py-1 text-xs font-semibold shadow"
             >
               🎰 {chipLabel(current?.chip || null)}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDangersOpen(true)}
+              className="absolute top-12 right-2 z-10 flex flex-col items-center leading-tight rounded-full bg-background/90 border px-2.5 py-1 shadow hover:bg-accent/60"
+              aria-label={t('misc.templateRating')}
+            >
+              <span
+                className={cn(
+                  'text-xs font-semibold tabular-nums',
+                  !p.templateRating
+                    ? 'text-muted-foreground'
+                    : p.templateRating.pct >= 85
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : p.templateRating.pct >= 70
+                        ? 'text-yellow-600 dark:text-yellow-400'
+                        : 'text-orange-600 dark:text-orange-400'
+                )}
+              >
+                {p.templateRating
+                  ? `${p.templateRating.emoji} ${Math.round(p.templateRating.pct)}%`
+                  : '—'}
+              </span>
+              <span className="inline-flex items-center gap-0.5 text-[9px] font-medium text-muted-foreground">
+                {t('misc.template')}
+                <span className="text-[8px] opacity-70" aria-hidden>
+                  ›
+                </span>
+              </span>
             </button>
 
             <div className="absolute inset-0 flex flex-col justify-evenly py-2 px-1">
@@ -605,15 +625,24 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
           predictedEos={p.predictedEos}
           teamNameByPid={p.playersInfo?.teams}
           teamNums={p.teamNums}
-          className="w-full lg:w-[300px] xl:w-[340px] shrink-0 max-h-[420px] lg:max-h-none lg:self-stretch"
+          canPrev={gw > p.minGw}
+          canNext={gw < 38}
+          onPrev={p.goPrevGw}
+          onNext={p.goNextGw}
+          onTeamClick={(teamName) => {
+            if (!p.predictedEos) return;
+            setXEoTeamFilter(teamName);
+            setXEoListOpen(true);
+          }}
+          className="w-full lg:w-[300px] xl:w-[340px] shrink-0"
         />
       </div>
 
-      {/* Action sheet */}
-      <Sheet open={actionPid != null} onOpenChange={(o) => !o && setActionPid(null)}>
-        <SheetContent side="bottom" className="rounded-t-2xl">
-          <SheetHeader>
-            <SheetTitle>
+      {/* Player action menu (centered — avoids bottom ads) */}
+      <Dialog open={actionPid != null} onOpenChange={(o) => !o && setActionPid(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
               {actionPid != null
                 ? `${nameOf(actionPid)}${
                     POS_LABELS[p.types[actionPid] || 0] || p.teamOf(actionPid)
@@ -621,10 +650,10 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
                       : ''
                   }`
                 : ''}
-            </SheetTitle>
-          </SheetHeader>
+            </DialogTitle>
+          </DialogHeader>
           {actionPid != null && (
-            <div className="grid gap-1 py-3">
+            <div className="grid gap-1">
               {(() => {
                 const fx = p.gw != null ? nextFixtures(actionPid, p.gw, fixtureOpts).slice(0, 5) : [];
                 if (!fx.length) return null;
@@ -674,8 +703,8 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
               </div>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       {/* Transfer market */}
       <TransferMarketSheet
@@ -768,147 +797,128 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
         }}
       />
 
-      {/* Ticker */}
-      <Dialog
-        open={tickerOpen}
-        onOpenChange={(o) => {
-          setTickerOpen(o);
-          if (!o) p.setFdrLiveDraft(null);
-        }}
+      {/* Season ticker (inline at bottom — Ticker button scrolls here) */}
+      <section
+        id="planner-season-ticker"
+        className="rounded-xl border bg-card scroll-mt-20 space-y-2 p-3 sm:p-4"
       >
-        <DialogContent className="w-[calc(100vw-1rem)] max-w-4xl h-[90vh] max-h-[90vh] overflow-hidden flex flex-col gap-2 p-4 pt-5 sm:p-6 [&>button]:z-50 [&>button]:h-9 [&>button]:w-9 [&>button]:right-2 [&>button]:top-2 [&>button]:bg-background [&>button]:border [&>button]:opacity-100 [&>button]:shadow-sm">
-          <DialogHeader className="pr-10 space-y-2 text-left">
-            <DialogTitle className="text-base sm:text-lg">
-              {t('planner.seasonTicker')}
-              {tickerGws.length > 0 ? ` · GW ${tickerGws[0]}–${tickerGws[tickerGws.length - 1]}` : ''}
-            </DialogTitle>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 rounded-lg border px-1 py-0.5">
-                <span className="px-1.5 text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
-                  {t('planner.gameweeks')}
-                </span>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
-                  disabled={tickerLookahead <= 1}
-                  onClick={() => setTickerLookahead((n) => Math.max(1, n - 1))}
-                  aria-label="Fewer gameweeks"
-                >
-                  −
-                </Button>
-                <span className="min-w-[1.5rem] text-center text-sm font-extrabold tabular-nums">
-                  {tickerLookahead}
-                </span>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
-                  disabled={tickerLookahead >= 38 || gw + tickerLookahead > 38}
-                  onClick={() => setTickerLookahead((n) => Math.min(38, n + 1))}
-                  aria-label="More gameweeks"
-                >
-                  +
-                </Button>
-              </div>
-              {p.projectedFixturesDiffer && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-8"
-                  onClick={() => p.setProjectedFixturesAndRefetch(!p.useProjectedFixtures)}
-                >
-                  {p.useProjectedFixtures ? t('planner.projected') : t('planner.confirmed')}
-                </Button>
-              )}
-              <Button size="sm" variant="outline" className="h-8" onClick={startFdrEditor}>
-                {t('planner.editFdr')}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm sm:text-base font-bold">
+            {t('planner.seasonTicker')}
+            {tickerGws.length > 0 ? ` · GW ${tickerGws[0]}–${tickerGws[tickerGws.length - 1]}` : ''}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-lg border px-1 py-0.5">
+              <span className="px-1.5 text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
+                {t('planner.gameweeks')}
+              </span>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7"
+                disabled={tickerLookahead <= 1}
+                onClick={() => setTickerLookahead((n) => Math.max(1, n - 1))}
+                aria-label="Fewer gameweeks"
+              >
+                −
               </Button>
+              <span className="min-w-[1.5rem] text-center text-sm font-extrabold tabular-nums">
+                {tickerLookahead}
+              </span>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7"
+                disabled={tickerLookahead >= 38 || gw + tickerLookahead > 38}
+                onClick={() => setTickerLookahead((n) => Math.min(38, n + 1))}
+                aria-label="More gameweeks"
+              >
+                +
+              </Button>
+            </div>
+            {p.projectedFixturesDiffer && (
               <Button
                 size="sm"
                 variant="outline"
-                className="h-8 gap-1 sm:hidden"
-                onClick={() => {
-                  p.setFdrLiveDraft(null);
-                  setTickerOpen(false);
-                }}
+                className="h-8"
+                onClick={() => p.setProjectedFixturesAndRefetch(!p.useProjectedFixtures)}
               >
-                <X className="h-3.5 w-3.5" />
-                {t('planner.close')}
+                {p.useProjectedFixtures ? t('planner.projected') : t('planner.confirmed')}
               </Button>
-            </div>
-          </DialogHeader>
-          <div className="flex-1 min-h-0 min-w-0 overflow-auto overscroll-contain border rounded-lg">
-            <div>
-              <table className="text-[10px] border-collapse min-w-max">
-                <thead className="sticky top-0 z-30">
-                  <tr>
-                    <th className="sticky left-0 z-40 bg-background p-1 text-left">Club</th>
-                    <th className="bg-background p-1 text-left min-w-[92px]">Mine</th>
-                    <th className="bg-background p-1 text-center min-w-[52px]">Score</th>
-                    {tickerGws.map((g) => (
-                      <th key={g} className="bg-background p-1 text-center min-w-[48px]">
-                        {g}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tickerTeams.map((team) => {
-                    const perGw = ((p.fdr as Record<string, unknown[][]>)[team] || []) as unknown[][];
-                    return (
-                      <tr key={team} className="border-t border-border/40">
-                        <td className="sticky left-0 z-10 bg-background p-1 font-semibold whitespace-nowrap">{team}</td>
-                        <td className="p-1 text-[9px] min-w-[92px] max-w-[92px]">
-                          <span className="line-clamp-2">
-                            {(tickerMineByTeam[team] || []).join(', ') || '—'}
-                          </span>
-                        </td>
-                        <td className="p-1 text-center font-bold tabular-nums min-w-[52px]">
-                          {tickerScoreForTeam(team) ?? '—'}
-                        </td>
-                        {tickerGws.map((g) => {
-                          const cells = (perGw[g - 1] || []) as unknown[];
-                          if (!cells.length) {
-                            return (
-                              <td key={g} className="p-0.5 text-center bg-muted/40 text-muted-foreground">
-                                —
-                              </td>
-                            );
-                          }
-                          return (
-                            <td key={g} className="p-0.5">
-                              <div className="flex flex-col gap-0.5">
-                                {cells.map((entry, idx) => {
-                                  const label = Array.isArray(entry) ? String(entry[0]) : String(entry);
-                                  const c = getColor(label);
-                                  return (
-                                    <div
-                                      key={idx}
-                                      className="rounded px-0.5 text-center font-medium truncate max-w-[56px]"
-                                      style={{ background: c.color, color: c.text }}
-                                      title={label}
-                                    >
-                                      {tinyFixture(label)}
-                                      <span className="block text-[8px] font-black">{c.d}</span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            )}
+            <Button size="sm" variant="outline" className="h-8" onClick={startFdrEditor}>
+              {t('planner.editFdr')}
+            </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+        <div className="overflow-x-auto overscroll-contain border rounded-lg">
+          <table className="text-[10px] border-collapse min-w-max w-full">
+            <thead>
+              <tr>
+                <th className="sticky left-0 z-20 bg-card p-1 text-left">Club</th>
+                <th className="bg-card p-1 text-left min-w-[92px]">Mine</th>
+                <th className="bg-card p-1 text-center min-w-[52px]">Score</th>
+                {tickerGws.map((g) => (
+                  <th key={g} className="bg-card p-1 text-center min-w-[48px]">
+                    {g}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tickerTeams.map((team) => {
+                const perGw = ((p.fdr as Record<string, unknown[][]>)[team] || []) as unknown[][];
+                return (
+                  <tr key={team} className="border-t border-border/40">
+                    <td className="sticky left-0 z-10 bg-card p-1 font-semibold whitespace-nowrap">{team}</td>
+                    <td className="p-1 text-[9px] min-w-[92px] max-w-[92px]">
+                      <span className="line-clamp-2">
+                        {(tickerMineByTeam[team] || []).join(', ') || '—'}
+                      </span>
+                    </td>
+                    <td className="p-1 text-center font-bold tabular-nums min-w-[52px]">
+                      {tickerScoreForTeam(team) ?? '—'}
+                    </td>
+                    {tickerGws.map((g) => {
+                      const cells = (perGw[g - 1] || []) as unknown[];
+                      if (!cells.length) {
+                        return (
+                          <td key={g} className="p-0.5 text-center bg-muted/40 text-muted-foreground">
+                            —
+                          </td>
+                        );
+                      }
+                      return (
+                        <td key={g} className="p-0.5">
+                          <div className="flex flex-col gap-0.5">
+                            {cells.map((entry, idx) => {
+                              const label = Array.isArray(entry) ? String(entry[0]) : String(entry);
+                              const c = getColor(label);
+                              return (
+                                <div
+                                  key={idx}
+                                  className="rounded px-0.5 text-center font-medium truncate max-w-[56px]"
+                                  style={{ background: c.color, color: c.text }}
+                                  title={label}
+                                >
+                                  {tinyFixture(label)}
+                                  <span className="block text-[8px] font-black">{c.d}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* FDR editor */}
       <Dialog
@@ -1135,6 +1145,18 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
             <Button variant="outline" className="w-full" onClick={() => p.undoLast()} disabled={!p.canUndo}>
               Undo last action
             </Button>
+            <Button
+              variant="destructive"
+              className="w-full"
+              onClick={() => {
+                if (confirm(t('planner.resetConfirm').replace('{{gw}}', String(gw)))) {
+                  p.resetFromCurrentGW();
+                  setSettingsOpen(false);
+                }
+              }}
+            >
+              {t('planner.reset')} — GW {gw}+
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -1146,7 +1168,7 @@ export function PlannerBoard({ planner: p, managerId }: Props) {
             <DialogTitle>Jump to GW</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-5 gap-1.5">
-            {Array.from({ length: 39 - p.minGw + 1 }, (_, i) => p.minGw + i).map((g) => (
+            {Array.from({ length: 38 - p.minGw + 1 }, (_, i) => p.minGw + i).map((g) => (
               <Button
                 key={g}
                 size="sm"

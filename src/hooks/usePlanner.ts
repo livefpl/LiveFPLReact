@@ -44,6 +44,7 @@ import {
   MARKET_AFFORDABLE_KEY,
   PREF_MINIS_KEY,
   PREF_PRED_EO_KEY,
+  PREF_BOTH_VISIBLE_MIGRATED,
   SNAP_FORCE_GW1_KEY,
   USE_PROJECTED_FIXTURES_KEY,
   ZOOM_KEY,
@@ -100,7 +101,7 @@ export function usePlanner(managerId: number | null, isPremium: boolean) {
   const [useCustomFdr, setUseCustomFdr] = useState(false);
   const [fdrLiveDraft, setFdrLiveDraft] = useState<Record<string, number> | null>(null);
 
-  const [showMinis, setShowMinis] = useState(false);
+  const [showMinis, setShowMinis] = useState(true);
   const [showPredictedEo, setShowPredictedEo] = useState(true);
   const [predictedEos, setPredictedEos] = useState<Record<string, number> | null>(null);
   const [zoom, setZoomState] = useState(1);
@@ -125,6 +126,9 @@ export function usePlanner(managerId: number | null, isPremium: boolean) {
   }, [weeks]);
   useEffect(() => {
     gwRef.current = gw;
+  }, [gw]);
+  useEffect(() => {
+    if (gw != null && gw > 38) setGw(38);
   }, [gw]);
   useEffect(() => {
     bankOverridesRef.current = bankOverrides;
@@ -163,11 +167,17 @@ export function usePlanner(managerId: number | null, isPremium: boolean) {
     setFdrOverrides(loadJsonPref(FDR_OVERRIDES_KEY, {}));
     setUseCustomFdr(loadBoolPref(FDR_CUSTOM_ENABLED_KEY, false));
     setAffordableOnly(loadBoolPref(MARKET_AFFORDABLE_KEY, true));
-    let minisOn = loadBoolPref(PREF_MINIS_KEY, false);
-    const eoOn = loadBoolPref(PREF_PRED_EO_KEY, true);
-    if (minisOn && eoOn) minisOn = false;
-    setShowMinis(minisOn);
-    setShowPredictedEo(eoOn);
+    // One-shot: turn both minis + xEO on for everyone (old prefs were exclusive)
+    if (!loadBoolPref(PREF_BOTH_VISIBLE_MIGRATED, false)) {
+      setShowMinis(true);
+      setShowPredictedEo(true);
+      saveBoolPref(PREF_MINIS_KEY, true);
+      saveBoolPref(PREF_PRED_EO_KEY, true);
+      saveBoolPref(PREF_BOTH_VISIBLE_MIGRATED, true);
+    } else {
+      setShowMinis(loadBoolPref(PREF_MINIS_KEY, true));
+      setShowPredictedEo(loadBoolPref(PREF_PRED_EO_KEY, true));
+    }
     predEoPrefReady.current = true;
     const useProj = loadBoolPref(USE_PROJECTED_FIXTURES_KEY, true);
     setUseProjectedFixtures(useProj);
@@ -938,7 +948,7 @@ export function usePlanner(managerId: number | null, isPremium: boolean) {
     setGw((g) => {
       if (g == null) return g;
       const next = g + 1;
-      if (next > 39) return g;
+      if (next > 38) return g;
       // Ensure week exists by extending
       setWeeks((prev) => {
         if (prev[next]) return prev;
@@ -1039,14 +1049,11 @@ export function usePlanner(managerId: number | null, isPremium: boolean) {
     }
   }, [managerId, playersInfo, bankOverrides]);
 
-  // Exclusive minis / predicted EO
   const toggleShowMinis = useCallback((on: boolean) => {
     setShowMinis(on);
-    if (on) setShowPredictedEo(false);
   }, []);
   const toggleShowPredictedEo = useCallback((on: boolean) => {
     setShowPredictedEo(on);
-    if (on) setShowMinis(false);
   }, []);
 
   return {

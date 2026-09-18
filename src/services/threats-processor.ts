@@ -57,6 +57,12 @@ export function getThreatEmoji(threat: UnifiedThreat): string | null {
  */
 export function processThreats(input: ThreatsProcessorInput): UnifiedThreat[] {
   const { dct, players, teams, types, local, top10k, calcPoints, predictions } = input;
+
+  // Empty EO maps → no threats (avoids absurd impacts from eo=0)
+  const localHasEO = local && Object.values(local).some((v) => Number(v) > 0);
+  const top10kHasEO = top10k && Object.values(top10k).some((v) => Number(v) > 0);
+  if (!localHasEO && !top10kHasEO) return [];
+
   const getPriceProgress = (playerId: string): number | undefined => {
     const pred = predictions?.[playerId];
     return pred !== undefined ? pred * 100 : undefined;
@@ -66,7 +72,7 @@ export function processThreats(input: ThreatsProcessorInput): UnifiedThreat[] {
   const yourPlayerIds = new Set<string>();
   const yourMuls = new Map<number, number>();
   
-  const captainId = dct.eo[dct.eo.length - 1];
+  const captainId = Array.isArray(dct.eo) && dct.eo.length > 0 ? dct.eo[dct.eo.length - 1] : 0;
   const isTC = dct.chip === '3xc' || (dct.eo.length === 13 && dct.eo.filter(e => e === captainId).length === 3);
   const isBenchBoost = dct.chip === 'bboost';
   

@@ -329,6 +329,11 @@ def get_livedata(curgw,rank = True):
         try:
             global_livedata = np_load("livedata2.npy",private = False,livedata2 = True).item()
             #t.mark("np load of data")
+            # Flask jsonify rejects numpy.int64 dict keys (Counter histograms from collector)
+            for _hist in ("totals", "totals_sim", "gw_totals", "gw_totals2"):
+                _d = global_livedata.get(_hist)
+                if isinstance(_d, dict):
+                    global_livedata[_hist] = {int(k): int(v) for k, v in _d.items()}
             if "curgw" in global_livedata:
                 if int(global_livedata["curgw"]) != int(curgw):
                     global_livedata["calcplayerptsd"] = {k:0 for k,v in global_livedata["calcplayerptsd"].items()}
@@ -1093,13 +1098,14 @@ def default_rank():
     return redirect(url_for('default_rank'))
 @app.route('/leagues')
 def leagues():
+    entry_id = request.args.get("id")
     try:
         league = int(session["league"])
-        return league_w_id(league)
     except:
         league = -1
     if league == -1:
-        return league_w_id(mods_id())
+        league = mods_id()
+    return league_w_id(league, entry_id=entry_id)
 @app.route('/leagueapipost',methods=["POST"])
 def league_api_post():
     _,curgw = get_curgw()
@@ -1120,10 +1126,10 @@ def league_api(league_id):
     return "OK"
 @app.route('/leagues2/<league>')
 def league_w_id2(league):
-    return league_w_id(league,twentyfivedesign = False)
+    return league_w_id(league, twentyfivedesign=False, entry_id=request.args.get("id"))
 
 @app.route('/leagues/<league_id>')
-def league_w_id(league_id,twentyfivedesign = True):
+def league_w_id(league_id, twentyfivedesign=True, entry_id=None):
     if session.get('old_design'):
         if session['old_design']:
             twentyfivedesign = False
@@ -1153,8 +1159,18 @@ def league_w_id(league_id,twentyfivedesign = True):
         
     except:
         league_data = get_league_always(league_id,get_autosubs)
+    id_arg = entry_id if entry_id is not None else request.args.get("id")
+    if id_arg:
+        try:
+            highlight = int(str(id_arg).strip())
+            session['uid'] = highlight
+            session.permanent = True
+        except (TypeError, ValueError):
+            highlight = session.get('uid', -1)
+    else:
+        highlight = session.get('uid', -1)
+
     try:
-        highlight = session['uid']
         user_dict = team_info(highlight)
         options = user_dict["options"]
     except:

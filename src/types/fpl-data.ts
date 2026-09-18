@@ -430,6 +430,8 @@ export interface FPLData {
   // Differentials & Threats
   differentials: DifferentialPlayer[];
   threats: DifferentialPlayer[];
+  /** False when EO maps are empty/absent — hide differentials/threats mega-claims */
+  ownershipReady?: boolean;
   
   // Unified Threats (single source of truth for all threat displays)
   unifiedThreats: UnifiedThreat[];

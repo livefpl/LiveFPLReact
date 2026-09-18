@@ -14,7 +14,7 @@ const projectIdx = args.indexOf('--project');
 const project = projectIdx >= 0 ? args[projectIdx + 1] : null;
 
 const urlMap = 'http-lb';
-const paths = ['/rank', '/rank2.html', '/rank2', '/prices2.html', '/games2.html', '/planner', '/planner2.html', '/Pitch.svg', '/fixture-kickoffs.json'];
+const paths = ['/rank', '/rank2.html', '/rank2', '/rank_fs', '/rank_fs.html', '/prices2.html', '/games2.html', '/planner', '/planner2.html', '/maqam.html', '/basma', '/basma.html', '/maqam-logo.jpg', '/Pitch.svg', '/spl', '/spl.html'];
 
 async function main() {
   const proj = project || execSync('gcloud config get-value project', { encoding: 'utf8' }).trim().replace(/\s*\(unset\).*/, '');

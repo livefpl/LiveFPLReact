@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=1" />
+
+    <title>LiveFPL Rank! (Freestar staging)</title>
+    <link rel="icon" href="https://livefpl.us/figures/new_logo.ico" type="image/x-icon" />
+
+    <meta name="description" content="Guide to all fantasy premier league live action. Check your live overall rank as it updates in real time, and your league tables" />
+    <meta name="keywords" content="FPL, live, live rank, fantasy premier league, fantasy, premier league, overall rank, leagues" />
+    <meta name="author" content="LiveFPL" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <meta property="og:title" content="LiveFPL Rank! (Freestar staging)" />
+    <meta property="og:description" content="Guide to all fantasy premier league live action. Check your live overall rank as it updates in real time, and your league tables" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://livefpl.us/figures/new_logo.ico" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LiveFPL Rank! (Freestar staging)" />
+    <meta name="twitter:description" content="Guide to all fantasy premier league live action. Check your live overall rank as it updates in real time, and your league tables" />
+    <meta name="twitter:image" content="https://livefpl.us/figures/new_logo.ico" />
+
+    <!-- Google Analytics (UA) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-129091044-1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'UA-129091044-1');
+    </script>
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R55JEDCM9K"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-R55JEDCM9K', { 'send_page_view': false });
+    </script>
+
+    <!--
+      Freestar staging only. Production rank (rank2.html) keeps Playwire.
+      Do not copy this head block onto /rank until Anthony/Freestar give the green light.
+    -->
+    <script>
+      window.__LIVEFPL_ADS__ = 'freestar';
+    </script>
+
+    <!--
+      Temporarily prevent Playwire Google Funding Choices on this staging page.
+      Freestar asked for this URL in the head; the live CMP is actually
+      fundingchoicesmessages.google.com/i/154013155 (Playwire GAM), which
+      gpt.js loads even without the network-code query string.
+      https://securepubads.g.doubleclick.net/tag/js/gpt.js?network-code=15184186
+    -->
+    <script data-cfasync="false">
+      (function () {
+        var blockedNeedles = [
+          'https://securepubads.g.doubleclick.net/tag/js/gpt.js?network-code=15184186',
+          'gpt.js?network-code=15184186',
+          'gpt.js?network-code=154013155',
+          'fundingchoicesmessages.google.com'
+        ];
+        function blocked(url) {
+          var s = String(url || '');
+          for (var i = 0; i < blockedNeedles.length; i++) {
+            if (s.indexOf(blockedNeedles[i]) !== -1) return true;
+          }
+          return false;
+        }
+        function neutralize(node) {
+          if (!node || node.nodeType !== 1) return false;
+          var src = node.src || (node.getAttribute && (node.getAttribute('src') || node.getAttribute('href'))) || '';
+          var name = node.getAttribute && (node.getAttribute('name') || '');
+          if (!blocked(src) && String(name).indexOf('googlefc') === -1) return false;
+          if (node.tagName === 'SCRIPT') {
+            node.type = 'javascript/blocked';
+            try { node.removeAttribute('src'); } catch (e) {}
+          }
+          if (node.parentNode) {
+            try { node.parentNode.removeChild(node); } catch (e2) {}
+          }
+          return true;
+        }
+        var desc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+        if (desc && desc.set) {
+          Object.defineProperty(HTMLScriptElement.prototype, 'src', {
+            configurable: true,
+            enumerable: true,
+            get: function () { return desc.get.call(this); },
+            set: function (value) {
+              if (blocked(value)) return;
+              desc.set.call(this, value);
+            }
+          });
+        }
+        var setAttribute = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function (name, value) {
+          if (String(name).toLowerCase() === 'src' && blocked(value)) return;
+          return setAttribute.call(this, name, value);
+        };
+        function wrap(proto, method) {
+          var orig = proto[method];
+          if (!orig) return;
+          proto[method] = function (node) {
+            if (neutralize(node)) return node;
+            return orig.apply(this, arguments);
+          };
+        }
+        wrap(Node.prototype, 'appendChild');
+        wrap(Node.prototype, 'insertBefore');
+        if (window.MutationObserver) {
+          new MutationObserver(function (mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              var nodes = mutations[i].addedNodes;
+              for (var j = 0; j < nodes.length; j++) neutralize(nodes[j]);
+            }
+          }).observe(document.documentElement, { childList: true, subtree: true });
+        }
+      })();
+    </script>
+
+    <!-- Pre-connect links: Establish faster network connections to speed up ad loading -->
+    <link rel="preconnect" href="https://a.pub.network/" crossorigin />
+    <link rel="preconnect" href="https://d.pub.network/" crossorigin />
+    <link rel="preconnect" href="https://btloader.com/" crossorigin />
+    <link rel="preconnect" href="https://api.btloader.com/" crossorigin />
+    <link rel="preconnect" href="https://html-load.com/" crossorigin />
+
+    <!-- CSS file: Prevents Cumulative Layout Shift (CLS) for better Core Web Vitals -->
+    <link rel="stylesheet" href="https://a.pub.network/livefpl-net/cls.css">
+
+    <script data-cfasync="false" type="text/javascript">
+      // This code initializes the freestar object and creates several objects within it.
+      var freestar = freestar || {};
+      // freestar.queue: Holds code that the Freestar engine will execute
+      freestar.queue = freestar.queue || [];
+      // freestar.config: Stores all configuration options
+      freestar.config = freestar.config || {};
+      // freestar.config.enabled_slots: Stores each ad placement
+      freestar.config.enabled_slots = [];
+      // freestar.initCallback: Calls newAdSlots and fetches ads from enabled_slots
+      freestar.initCallback = function () {
+        (freestar.config.enabled_slots.length === 0)
+          ? freestar.initCallbackCalled = false
+          : freestar.newAdSlots(freestar.config.enabled_slots);
+      };
+    </script>
+    <!-- Freestar Script: Loads Freestar's core technology -->
+    <script src="https://a.pub.network/livefpl-net/pubfig.min.js" data-cfasync="false" async></script>
+
+    <!--
+      Ad-Shield dynamic loader (not the inline PDF head snippet).
+      https://docs.ad-shield.io/onboarding/integration/essential/dynamic?account=freestar
+    -->
+    <script data-cfasync="false" async src="https://html-load.com/app.js" charset="UTF-8"></script>
+
+    <!-- BounceX / Wunderkind — same tag as production Playwire, static so QA sees it without entering an ID -->
+    <script id="bx-tag" src="//assets.bounceexchange.com/assets/bounce/iframebuster.js?bx_tracker=%%VIEW_URL_ESC%%" data-website-id="8905" charset="utf-8"></script>
+
+    <!-- Sourcepoint CMP resurfacing control. visibility:hidden is required. -->
+    <style>
+      #pmLink {
+        visibility: hidden;
+        text-decoration: none;
+        cursor: pointer;
+        background: transparent;
+        border: none;
+      }
+      #pmLink:hover {
+        visibility: visible;
+        color: grey;
+      }
+      /*
+        Siderails belong in the leftover desktop margins, not over the rank column.
+        Keep the tags in the DOM at every width (Freestar QA looks for the IDs).
+        Park them off-canvas until there is room for 300 + content + 300.
+      */
+      .fs-side-rail {
+        position: fixed;
+        top: 88px;
+        z-index: 20;
+        width: 300px;
+        max-width: 300px;
+        pointer-events: none;
+      }
+      .fs-side-rail-left { left: -320px; }
+      .fs-side-rail-right { right: -320px; }
+      @media (min-width: 1800px) {
+        .fs-side-rail { pointer-events: auto; }
+        .fs-side-rail-left { left: 0; }
+        .fs-side-rail-right { right: 0; }
+        #root {
+          padding-left: 310px;
+          padding-right: 310px;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="antialiased">
+    <!-- Tag ID: livefpl-net_left_rail -->
+    <div class="fs-side-rail fs-side-rail-left">
+      <div align="center" data-freestar-ad="__300x600" id="livefpl-net_left_rail">
+        <script data-cfasync="false" type="text/javascript">
+          freestar.config.enabled_slots.push({ placementName: "livefpl-net_left_rail", slotId: "livefpl-net_left_rail" });
+        </script>
+      </div>
+    </div>
+    <!-- Tag ID: livefpl-net_right_rail -->
+    <div class="fs-side-rail fs-side-rail-right">
+      <div align="center" data-freestar-ad="__300x600" id="livefpl-net_right_rail">
+        <script data-cfasync="false" type="text/javascript">
+          freestar.config.enabled_slots.push({ placementName: "livefpl-net_right_rail", slotId: "livefpl-net_right_rail" });
+        </script>
+      </div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

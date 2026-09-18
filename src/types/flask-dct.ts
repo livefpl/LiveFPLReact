@@ -65,22 +65,22 @@ export interface FlaskDCT {
   a_o: string; // Overall autosub increase
   a_e?: string; // Elite autosub increase
   
-  // Captain Stats
-  cap_pts: number; // Your captain's points
-  cap_t: number; // Top 10k avg captain points
-  cap_o: number; // Overall avg captain points
-  cap_e: number; // Elite avg captain points
+  // Captain Stats (API may send "NA" during placeholder window)
+  cap_pts: number | string; // Your captain's points
+  cap_t: number | string; // Top 10k avg captain points
+  cap_o: number | string; // Overall avg captain points
+  cap_e: number | string; // Elite avg captain points
   
-  // Fixtures
-  games_played: string; // e.g., "12/12"
+  // Fixtures (may be "NA" early post-deadline)
+  games_played: string; // e.g., "12/12" or "NA"
   fpt: string; // Top 10k fixtures to play
   fpo: string; // Overall fixtures to play
   fpe: string; // Elite fixtures to play
-  buds: number[]; // Budget to play [you, top10k, overall, elite]
+  buds: Array<number | string>; // Budget to play [you, top10k, overall, elite]
   
-  // Template Rating
-  template: number; // Template percentage (0-100)
-  reliances?: number[]; // [gk_pct, def_pct, mid_pct, fwd_pct]
+  // Template Rating (may be "NA" when Top10k EO/temps missing)
+  template: number | string; // Template percentage (0-100) or "NA"
+  reliances?: Array<number | string>; // [gk_pct, def_pct, mid_pct, fwd_pct]
   
   // Transfers
   transfers: Array<[number, number]>; // [[player_in_id, player_out_id], ...]

@@ -3,11 +3,11 @@
 
 // Team name to ID mapping (matches tz from API)
 const TEAM_NAME_TO_ID: Record<string, number> = {
-  'Arsenal': 1, 'Aston Villa': 2, 'Burnley': 3, 'Bournemouth': 4,
-  'Brentford': 5, 'Brighton': 6, 'Chelsea': 7, 'Crystal Palace': 8,
-  'Everton': 9, 'Fulham': 10, 'Leeds': 11, 'Liverpool': 12,
-  'Man City': 13, 'Man Utd': 14, 'Newcastle': 15, "Nott'm Forest": 16,
-  'Sunderland': 17, 'Spurs': 18, 'West Ham': 19, 'Wolves': 20,
+  'Arsenal': 1, 'Aston Villa': 2, 'Bournemouth': 3, 'Brentford': 4,
+  'Brighton': 5, 'Chelsea': 6, 'Coventry City': 7, 'Crystal Palace': 8,
+  'Everton': 9, 'Fulham': 10, 'Hull City': 11, 'Ipswich Town': 12,
+  'Leeds': 13, 'Liverpool': 14, 'Man City': 15, 'Man Utd': 16,
+  'Newcastle': 17, "Nott'm Forest": 18, 'Spurs': 19, 'Sunderland': 20,
 };
 
 // Mock games.json structure - matches LiveFPL <gw>/games.json

@@ -1,43 +1,98 @@
 import { useState, useMemo } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { TEAM_NAME_TO_ID, TEAM_CODES } from '@/services/fpl-static-data';
+import { TEAM_NAME_TO_ID, TEAM_ID_TO_NAME, TEAM_CODES } from '@/services/fpl-static-data';
+import type { UnifiedThreat } from '@/types/fpl-data';
 
 const MAX_VISIBLE = 11;
 
+function teamTokenToId(name: string): number | undefined {
+  const t = (name || '').trim();
+  if (!t) return undefined;
+  if (TEAM_NAME_TO_ID[t] != null) return TEAM_NAME_TO_ID[t];
+  const lower = t.toLowerCase();
+  for (const [n, id] of Object.entries(TEAM_NAME_TO_ID)) {
+    if (n.toLowerCase() === lower) return id;
+  }
+  const upper = t.toUpperCase();
+  for (const [id, code] of Object.entries(TEAM_CODES)) {
+    if (code === upper) return Number(id);
+  }
+  return undefined;
+}
+
+function fixturePairKey(a: string, b: string): string | null {
+  const ia = teamTokenToId(a);
+  const ib = teamTokenToId(b);
+  if (ia == null || ib == null) return null;
+  return ia < ib ? `${ia}-${ib}` : `${ib}-${ia}`;
+}
+
 function getTeamCode(name: string): string {
-  const id = TEAM_NAME_TO_ID[name?.trim() || ''];
+  const id = teamTokenToId(name);
   return id != null ? (TEAM_CODES[id] || name) : name;
+}
+
+const TEAM_LABELS = [
+  ...Object.values(TEAM_ID_TO_NAME),
+  ...Object.values(TEAM_CODES),
+].sort((a, b) => b.length - a.length);
+
+/** Parse "Everton-Man Utd", "Everton vs Man Utd", "EVE vs MUN", "BOU 1-0 WOL". */
+function findTwoTeams(text: string): [string, string] | null {
+  const cleaned = text.trim();
+  if (!cleaned) return null;
+  const vs = cleaned.split(/\s+vs\s+/i);
+  if (vs.length === 2) return [vs[0].trim(), vs[1].trim()];
+
+  const lower = cleaned.toLowerCase();
+  const hits: { name: string; idx: number }[] = [];
+  let masked = lower;
+  for (const name of TEAM_LABELS) {
+    const n = name.toLowerCase();
+    const idx = masked.indexOf(n);
+    if (idx < 0) continue;
+    const before = idx === 0 || /[\s\-–,.]/.test(masked[idx - 1]);
+    const afterEnd = idx + n.length;
+    const after = afterEnd >= masked.length || /[\s\-–,.]/.test(masked[afterEnd]);
+    if (!before || !after) continue;
+    hits.push({ name, idx });
+    masked = masked.slice(0, idx) + ' '.repeat(n.length) + masked.slice(afterEnd);
+    if (hits.length === 2) break;
+  }
+  if (hits.length >= 2) {
+    hits.sort((a, b) => a.idx - b.idx);
+    return [hits[0].name, hits[1].name];
+  }
+
+  const codeVs = cleaned.match(/\b([A-Z]{2,4})\s+vs\s+([A-Z]{2,4})\b/i);
+  if (codeVs) return [codeVs[1], codeVs[2]];
+  const codeScore = cleaned.match(/\b([A-Z]{2,4})\s+\d+[-–]\d+\s+([A-Z]{2,4})\b/i);
+  if (codeScore) return [codeScore[1], codeScore[2]];
+  return null;
 }
 
 function extractGameTeams(subtitle: string): string[] {
   if (!subtitle) return [];
   const keys: string[] = [];
+  const addPair = (a: string, b: string) => {
+    keys.push(`${a.trim()} vs ${b.trim()}`.toLowerCase());
+    keys.push(`${b.trim()} vs ${a.trim()}`.toLowerCase());
+    const pair = fixturePairKey(a, b);
+    if (pair) keys.push(pair);
+  };
   const parts = subtitle.split(/\s*·\s*/);
   for (const part of parts) {
-    const vsMatch = part.match(/^([A-Za-z0-9'.]+)\s+vs\s+([A-Za-z0-9'.]+)$/i);
-    if (vsMatch) {
-      keys.push(`${vsMatch[1].trim()} vs ${vsMatch[2].trim()}`.toLowerCase());
-      break;
-    }
-    const hyphenMatch = part.match(/^([A-Za-z0-9'.]+)\s*[-–]\s*([A-Za-z0-9'.]+)(?:\s+\d+-\d+)?$/i);
-    if (hyphenMatch) {
-      keys.push(`${hyphenMatch[1].trim()} vs ${hyphenMatch[2].trim()}`.toLowerCase());
+    const found = findTwoTeams(part);
+    if (found) {
+      addPair(found[0], found[1]);
       break;
     }
   }
   if (keys.length === 0) {
-    const vsFallback = subtitle.match(/\b([A-Z]{2,4})\s+vs\s+([A-Z]{2,4})\b/i);
-    if (vsFallback) keys.push(`${vsFallback[1]} vs ${vsFallback[2]}`.toLowerCase());
-    else {
-      const scoreFallback = subtitle.match(/\b([A-Z]{2,4})\s+\d+[-–]\d+\s+([A-Z]{2,4})\b/i);
-      if (scoreFallback) keys.push(`${scoreFallback[1]} vs ${scoreFallback[2]}`.toLowerCase());
-    }
+    const found = findTwoTeams(subtitle);
+    if (found) addPair(found[0], found[1]);
   }
   return keys;
-}
-
-function normName(s: string): string {
-  return (s || '').trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 
 function getPlayerName(detailName: string): string {
@@ -45,50 +100,23 @@ function getPlayerName(detailName: string): string {
   return idx >= 0 ? detailName.slice(0, idx).trim() : detailName.trim();
 }
 
-function flattenPlayers(players: LiveBattleProps['players']): { id: string; name: string; status?: string; points?: number }[] {
-  if (!players) return [];
-  if (Array.isArray(players)) return players;
-  const list: { id: string; name: string; status?: string; points?: number }[] = [];
-  if (players.goalkeeper) list.push(players.goalkeeper as { id: string; name: string; status?: string; points?: number });
-  (players.defenders || []).forEach((d) => list.push(d as { id: string; name: string; status?: string; points?: number }));
-  (players.midfielders || []).forEach((m) => list.push(m as { id: string; name: string; status?: string; points?: number }));
-  (players.forwards || []).forEach((f) => list.push(f as { id: string; name: string; status?: string; points?: number }));
-  (players.bench || []).forEach((b) => list.push(b as { id: string; name: string; status?: string; points?: number }));
-  return list;
-}
-
+/** Live fixture only — never the viewer's squad. Users with no one in those games still see losses. */
 function isEventFromLiveGame(
   event: FeedEvent,
   liveGameIds: Set<string>,
   liveGameKeys: Set<string>,
-  playingNamesNorm: Set<string>,
-  getDetailNames: (e: FeedEvent) => string[]
 ): boolean {
   if (event.gameId) {
     const eid = event.gameId.trim();
-    if (liveGameIds.has(eid)) return true;
-    const n = parseInt(eid, 10);
-    if (!isNaN(n)) {
-      if (liveGameIds.has(String(n + 1))) return true;
-      if (n > 0 && liveGameIds.has(String(n - 1))) return true;
-    }
+    if (eid && liveGameIds.has(eid)) return true;
   }
   const eventTeamKeys = extractGameTeams(event.subtitle || '');
-  if (eventTeamKeys.some(k => liveGameKeys.has(k))) return true;
-  for (const name of getDetailNames(event)) {
-    if (playingNamesNorm.has(normName(name))) return true;
-  }
-  return false;
+  return eventTeamKeys.some(k => liveGameKeys.has(k));
 }
 
 function useLiveBattleData(props: LiveBattleProps) {
-  const { events, matches, players: playersProp, games = [], calcPoints, calcPointsPreGame, dctCalcPoints } = props;
+  const { events, matches, games = [], calcPoints, calcPointsPreGame, dctCalcPoints } = props;
   const data = useMemo(() => {
-    const allPlayers = flattenPlayers(playersProp);
-    const playingNamesNorm = new Set(
-      allPlayers.filter((p) => p.status === 'playing').map((p) => normName(p.name))
-    );
-
     const liveMatches = matches.filter((m) => m.status === 'live');
     const liveGameIds = new Set(liveMatches.map((m) => String(m.id).trim()));
     const liveGameKeys = new Set<string>();
@@ -102,15 +130,13 @@ function useLiveBattleData(props: LiveBattleProps) {
         const codeAway = getTeamCode(away);
         liveGameKeys.add(`${codeHome} vs ${codeAway}`.toLowerCase());
         liveGameKeys.add(`${codeAway} vs ${codeHome}`.toLowerCase());
+        const pair = fixturePairKey(home, away);
+        if (pair) liveGameKeys.add(pair);
       }
       const g = games.find((gr) => gr.id === m.id);
       if (g?.name) liveGameKeys.add(g.name.toLowerCase());
     }
 
-    const getDetailNames = (e: FeedEvent) =>
-      (e.details || []).map((d) => getPlayerName(d.name)).filter(Boolean);
-
-    // liveDeltaPts = calcplayerptsd - calc_gw (pre-game); use calcPointsPreGame when available
     const getLiveDeltaPts = (pid: number | undefined): number => {
       if (pid == null) return 0;
       const k = String(pid);
@@ -122,14 +148,12 @@ function useLiveBattleData(props: LiveBattleProps) {
     const gainsMap = new Map<string, { you: number; eo: number; pid?: number }>();
     const lossesMap = new Map<string, { you: number; eo: number; pid?: number }>();
 
-    const hasLiveContext = liveGameIds.size > 0 || liveGameKeys.size > 0 || playingNamesNorm.size > 0;
-    if (!hasLiveContext) {
+    if (liveGameIds.size === 0 && liveGameKeys.size === 0) {
       return { gains: [] as { name: string; pts: number; impact: number; pid?: number }[], losses: [] as { name: string; pts: number; impact: number; pid?: number }[] };
     }
 
     for (const event of events) {
-      if (!isEventFromLiveGame(event, liveGameIds, liveGameKeys, playingNamesNorm, getDetailNames))
-        continue;
+      if (!isEventFromLiveGame(event, liveGameIds, liveGameKeys)) continue;
       if (!event.details?.length) continue;
 
       for (const d of event.details) {
@@ -143,11 +167,8 @@ function useLiveBattleData(props: LiveBattleProps) {
 
         const pid = d.pid;
         if (mulMinusEo > 0 && you > 0) {
-          // Gains: only players we own who are currently playing (avoids finished-match players)
-          if (!playingNamesNorm.has(normName(name))) continue;
           if (!gainsMap.has(name)) gainsMap.set(name, { you, eo, pid });
         } else if (mulMinusEo < 0) {
-          // Losses: any player in the event (often not in our squad)
           if (!lossesMap.has(name)) lossesMap.set(name, { you, eo, pid });
         }
       }
@@ -166,7 +187,7 @@ function useLiveBattleData(props: LiveBattleProps) {
       gains: toList(gainsMap, true),
       losses: toList(lossesMap, false),
     };
-  }, [events, matches, playersProp, games, calcPoints, calcPointsPreGame, dctCalcPoints]);
+  }, [events, matches, games, calcPoints, calcPointsPreGame, dctCalcPoints]);
 
   const gains = data.gains;
   const losses = data.losses;
@@ -232,8 +253,8 @@ export interface LiveBattleProps {
     forwards?: PlayerWithPoints[];
     goalkeepers?: PlayerWithPoints[];
   };
-  /** Unified threats - full list with name + points */
-  unifiedThreats?: PlayerWithPoints[];
+  /** Unified threats — used to gate losses to players live in a fixture right now */
+  unifiedThreats?: UnifiedThreat[];
   /** Player ID -> live points (calcplayerptsd) - used for display when pid available */
   calcPoints?: Record<string, number>;
   /** Pre-game points (e.g. calc_<gw>.json) so live delta = calcplayerptsd - calcPointsPreGame */

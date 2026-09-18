@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { getStoredManagerId } from '@/services/prices-my-team';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Dialog,
@@ -25,6 +26,12 @@ interface ChangeIdModalProps {
   initialFocus?: 'id' | 'name';
 }
 
+function resolveDefaultId(currentId?: number | null): string {
+  if (currentId != null && currentId > 0) return String(currentId);
+  const stored = getStoredManagerId();
+  return stored != null && stored > 0 ? String(stored) : '';
+}
+
 export function ChangeIdModal({ 
   open, 
   onOpenChange, 
@@ -38,15 +45,15 @@ export function ChangeIdModal({
   const { t } = useLanguage();
   const idInputRef = useRef<HTMLInputElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
-  const [idValue, setIdValue] = useState(currentId?.toString() || '');
+  const [idValue, setIdValue] = useState(() => resolveDefaultId(currentId));
   const [nameValue, setNameValue] = useState(currentName || '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Reset form when modal opens
+  // Reset form when modal opens — prefer currentId, else saved localStorage ID
   useEffect(() => {
     if (open) {
-      setIdValue(currentId?.toString() || '');
+      setIdValue(resolveDefaultId(currentId));
       setNameValue(currentName || '');
       setError(null);
     }

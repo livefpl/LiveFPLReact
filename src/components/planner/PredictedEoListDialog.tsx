@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ListOrdered } from 'lucide-react';
-import { clubCrestUri, POS_NAME } from '@/services/planner-engine';
+import { clubCrestUri, displayMoney, POS_NAME } from '@/services/planner-engine';
 import { formatXEoPct } from '@/services/planner-gw-fixtures';
 import type { UsePlannerReturn } from '@/hooks/usePlanner';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -16,6 +16,10 @@ interface Props {
   showTrigger?: boolean;
   triggerClassName?: string;
   onOpenPlayerInfo?: (pid: number) => void;
+  /** When set, only show that team's players (match by team name from all_player_info). */
+  teamFilter?: string | null;
+  /** Called when the global “xEO list” trigger is used (clears any team filter). */
+  onOpenAll?: () => void;
 }
 
 export function PredictedEoListDialog({
@@ -25,14 +29,21 @@ export function PredictedEoListDialog({
   showTrigger = true,
   triggerClassName,
   onOpenPlayerInfo,
+  teamFilter = null,
+  onOpenAll,
 }: Props) {
   const { t } = useLanguage();
   const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (open && teamFilter) setSearch('');
+  }, [open, teamFilter]);
 
   const rows = useMemo(() => {
     const eos = p.predictedEos;
     if (!eos) return [];
     const q = search.trim().toLowerCase();
+    const teamQ = teamFilter?.trim().toLowerCase() || '';
     return Object.entries(eos)
       .map(([pidStr, raw]) => {
         const pid = Number(pidStr);
@@ -41,6 +52,7 @@ export function PredictedEoListDialog({
         const name = String(p.players?.[pid] || p.players?.[pidStr] || pid);
         const team = p.teamOf(pid) || '';
         const pos = Number(p.types?.[pid] || 0);
+        if (teamQ && team.toLowerCase() !== teamQ) return null;
         if (q && !name.toLowerCase().includes(q) && !team.toLowerCase().includes(q)) return null;
         return {
           pid,
@@ -48,12 +60,19 @@ export function PredictedEoListDialog({
           team,
           pos,
           frac,
+          price: Number(p.costs?.[pid] || p.costs?.[pidStr] || 0),
           teamId: Number(p.teamNumsMap?.[pid] || p.teamNumsMap?.[pidStr] || 1),
         };
       })
       .filter((x): x is NonNullable<typeof x> => x != null)
       .sort((a, b) => b.frac - a.frac || a.name.localeCompare(b.name));
-  }, [p, search]);
+  }, [p, search, teamFilter]);
+
+  const title = teamFilter
+    ? t('planner.xEoListTeamTitle')
+        .replace('{{team}}', teamFilter)
+        .replace('{{gw}}', String(p.gw ?? '—'))
+    : t('planner.xEoListTitle').replace('{{gw}}', String(p.gw ?? '—'));
 
   return (
     <>
@@ -63,7 +82,10 @@ export function PredictedEoListDialog({
           variant="outline"
           size="sm"
           className={cn('h-8 gap-1.5 text-xs', triggerClassName)}
-          onClick={() => onOpenChange(true)}
+          onClick={() => {
+            onOpenAll?.();
+            onOpenChange(true);
+          }}
           disabled={!p.predictedEos}
           title={!p.predictedEos ? t('planner.noPredictedEo') : undefined}
         >
@@ -80,16 +102,16 @@ export function PredictedEoListDialog({
       >
         <DialogContent className="max-w-md max-h-[85vh] flex flex-col gap-2 overflow-hidden">
           <DialogHeader>
-            <DialogTitle>
-              {t('planner.xEoListTitle').replace('{{gw}}', String(p.gw ?? '—'))}
-            </DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('planner.searchPlayers')}
-            className="h-8 text-xs shrink-0"
-          />
+          {!teamFilter && (
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('planner.searchPlayers')}
+              className="h-8 text-xs shrink-0"
+            />
+          )}
           {!p.predictedEos ? (
             <p className="text-sm text-muted-foreground py-6 text-center">{t('planner.noPredictedEo')}</p>
           ) : (
@@ -98,7 +120,7 @@ export function PredictedEoListDialog({
                 <button
                   key={r.pid}
                   type="button"
-                  className="w-full flex items-center gap-2 px-1.5 py-1.5 border-b border-border/40 last:border-0 text-left hover:bg-accent/40"
+                  className="w-full flex items-center gap-2 px-1.5 py-1.5 border-b border-border/40 last:border-0 text-left hover:bg-muted/40 active:bg-muted/60 focus:bg-transparent focus-visible:outline-none"
                   onClick={() => {
                     onOpenPlayerInfo?.(r.pid);
                     onOpenChange(false);
@@ -115,10 +137,14 @@ export function PredictedEoListDialog({
                   <span className="flex-1 min-w-0">
                     <span className="block truncate text-xs font-semibold">{r.name}</span>
                     <span className="block truncate text-[10px] text-muted-foreground">
-                      {POS_NAME[r.pos] || '—'} · {r.team || '—'}
+                      {POS_NAME[r.pos] || '—'}
+                      {!teamFilter ? ` · ${r.team || '—'}` : ''}
                     </span>
                   </span>
-                  <span className="shrink-0 text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground font-medium">
+                    {displayMoney(r.price)}
+                  </span>
+                  <span className="shrink-0 w-12 text-right text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                     {formatXEoPct(r.frac)}
                   </span>
                 </button>

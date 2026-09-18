@@ -7,7 +7,7 @@ import { componentTagger } from "lovable-tagger";
 export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
-      input: { rank2: 'rank2.html', prices2: 'prices2.html', games2: 'games2.html', planner2: 'planner2.html' },
+      input: { rank2: 'rank2.html', rank_fs: 'rank_fs.html', prices2: 'prices2.html', games2: 'games2.html', planner2: 'planner2.html' },
     },
   },
   server: {
@@ -15,13 +15,6 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
     hmr: {
       overlay: false,
-    },
-    proxy: {
-      "/fpl-api": {
-        target: "https://fantasy.premierleague.com",
-        changeOrigin: true,
-        rewrite: (p) => p.replace(/^\/fpl-api/, "/api"),
-      },
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),

@@ -38,13 +38,13 @@ import { RankToggleProvider } from '@/contexts/RankToggleContext';
 import { EOPreferenceProvider } from '@/contexts/EOPreferenceContext';
 
 import { useManagerName } from '@/hooks/useManagerName';
-import { useIsPremium } from '@/hooks/useIsPremium';
 import Icon from '@mdi/react';
 import { mdiWall } from '@mdi/js';
 import { Loader2 } from 'lucide-react';
 import { cn, isAmbiguousEventTitle } from '@/lib/utils';
 import { statusColors } from '@/components/common/PlayerShirtWithPoints';
-import { MedRectBtf } from '@/components/ads/MedRectBtf';
+import { RankInlineAd, RankLeaderboardAd } from '@/components/ads/RankAds';
+import { isFreestarAds } from '@/lib/ad-network';
 
 const getShirtUrl = (clubId: number) =>
   clubId ? `https://livefpl.us/figures/new_logos2/${clubId}.png` : '';
@@ -56,10 +56,20 @@ function MainContent() {
   const [searchParams] = useSearchParams();
   const queryId = searchParams.get('id')?.trim() ?? '';
   const data = useFPLData();
-  const isPremium = useIsPremium();
-  const { managerId, loadManager, restoreStoredManager, needsOnboarding, isLoading, error, rawDCT, flaskDCT, staticData } = useFPLContext();
+  const { managerId, loadManager, restoreStoredManager, needsOnboarding, isLoading, error, isUpdating, awaitingGw1Id, storedManagerIdHint, rawDCT, flaskDCT, staticData } = useFPLContext();
   const [changeIdOpen, setChangeIdOpen] = useState(false);
   const [changeIdFocus, setChangeIdFocus] = useState<'id' | 'name'>('id');
+  const [loadTimedOut, setLoadTimedOut] = useState(false);
+
+  // If loading stalls >30s, stop waiting and offer Change ID (do not clear stored ID)
+  useEffect(() => {
+    if (data || error || !isLoading) {
+      setLoadTimedOut(false);
+      return;
+    }
+    const id = window.setTimeout(() => setLoadTimedOut(true), 30_000);
+    return () => window.clearTimeout(id);
+  }, [data, error, isLoading]);
 
   // Load FPL ID from ?id= (preferred), /:id path, or restore from storage
   useEffect(() => {
@@ -75,9 +85,10 @@ function MainContent() {
           : null;
 
     if (id != null) {
-      loadManager(id, { persist: false }); // URL id: don't overwrite stored ID
+      // URL id: don't overwrite stored ID; ignore rejection (EnterIdScreen on failure)
+      void loadManager(id, { persist: false }).catch(() => {});
     } else {
-      restoreStoredManager(); // No id in URL: load from storage / onboarding
+      void restoreStoredManager(); // No id in URL: load from storage / onboarding
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only run when URL search or path changes
   }, [urlId, queryId]);
@@ -105,25 +116,42 @@ function MainContent() {
   // Manager name with local override support
   const { displayName, setCustomName, originalName } = useManagerName(managerId, dctName);
 
-  // Show onboarding screen if no manager ID
-  if (needsOnboarding) {
-    return <EnterIdScreen onSubmit={handleLoadManager} />;
+  // Show onboarding if no manager ID or GW1 re-entry
+  if (needsOnboarding || awaitingGw1Id) {
+    const banner = awaitingGw1Id
+      ? t('onboarding.gw1Confirm')
+      : null;
+    return (
+      <EnterIdScreen
+        onSubmit={handleLoadManager}
+        initialId={storedManagerIdHint}
+        banner={banner}
+      />
+    );
   }
 
-  // Show loading state while fetching data (or when we have an ID but data hasn't loaded yet)
-  if (!data && (isLoading || managerId)) {
+  // Post-deadline rebuild: version.updating=1 or incomplete DCT {}
+  if (isUpdating && !data) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background pt-[5.25rem] md:pt-20">
-        <div className="text-center space-y-4 px-4">
+        <div className="text-center space-y-4 px-4 max-w-md">
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
-          <p className="text-muted-foreground text-sm">{t('misc.loading')}</p>
-          <p className="text-muted-foreground/70 text-xs">{t('misc.mayTakeMoment')}</p>
+          <h2 className="text-xl font-bold text-foreground">{t('misc.updating')}</h2>
+          <p className="text-muted-foreground text-sm leading-relaxed">{t('misc.updatingSub')}</p>
+          {managerId && (
+            <button
+              onClick={() => loadManager(managerId)}
+              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium transition-colors"
+            >
+              {t('misc.tryAgain')}
+            </button>
+          )}
         </div>
       </div>
     );
   }
 
-  // Show error state
+  // Show error state (before loading trap)
   if (error && !data) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background pt-[5.25rem] md:pt-20 pb-8 px-4">
@@ -131,14 +159,74 @@ function MainContent() {
           <div className="text-4xl">😢</div>
           <h2 className="text-xl font-bold text-foreground">{t('misc.failedToLoad')}</h2>
           <p className="text-muted-foreground text-sm leading-relaxed">{error}</p>
-          {managerId && (
-            <button 
-              onClick={() => loadManager(managerId)}
-              className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium transition-colors"
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            {managerId && (
+              <button
+                onClick={() => void loadManager(managerId).catch(() => {})}
+                className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium transition-colors"
+              >
+                {t('misc.tryAgain')}
+              </button>
+            )}
+            <button
+              onClick={() => { setChangeIdFocus('id'); setChangeIdOpen(true); }}
+              className="px-6 py-3 border border-border rounded-lg hover:bg-muted font-medium transition-colors"
             >
-              {t('misc.tryAgain')}
+              {t('action.changeId')}
             </button>
+          </div>
+          <ChangeIdModal
+            open={changeIdOpen}
+            onOpenChange={setChangeIdOpen}
+            onSubmit={handleLoadManager}
+            currentId={managerId ?? storedManagerIdHint}
+            initialFocus="id"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading state while fetching — after 30s offer Change ID
+  if (!data && (isLoading || managerId)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background pt-[5.25rem] md:pt-20">
+        <div className="text-center space-y-4 px-4 max-w-md">
+          {!loadTimedOut && <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />}
+          <p className="text-muted-foreground text-sm">
+            {loadTimedOut ? t('misc.loadTimedOut') : t('misc.loading')}
+          </p>
+          {!loadTimedOut && (
+            <p className="text-muted-foreground/70 text-xs">{t('misc.mayTakeMoment')}</p>
           )}
+          {loadTimedOut && (
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+              {managerId && (
+                <button
+                  onClick={() => {
+                    setLoadTimedOut(false);
+                    void loadManager(managerId).catch(() => {});
+                  }}
+                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium transition-colors"
+                >
+                  {t('misc.tryAgain')}
+                </button>
+              )}
+              <button
+                onClick={() => { setChangeIdFocus('id'); setChangeIdOpen(true); }}
+                className="px-6 py-3 border border-border rounded-lg hover:bg-muted font-medium transition-colors"
+              >
+                {t('action.changeId')}
+              </button>
+            </div>
+          )}
+          <ChangeIdModal
+            open={changeIdOpen}
+            onOpenChange={setChangeIdOpen}
+            onSubmit={handleLoadManager}
+            currentId={managerId ?? storedManagerIdHint}
+            initialFocus="id"
+          />
         </div>
       </div>
     );
@@ -192,7 +280,7 @@ function MainContent() {
   };
   
   return (
-    <main className="flex-1 bg-background pt-[5.25rem] md:pt-20 pb-12">
+    <main className={cn('flex-1 bg-background pt-[5.25rem] md:pt-20', isFreestarAds() ? 'pb-24' : 'pb-12')}>
       {/* Sticky Navigation Tabs */}
       <StickyTabs />
       
@@ -203,8 +291,10 @@ function MainContent() {
           teamName={displayName} 
           gameweek={dctGameweek}
           leagues={leagues}
+          managerId={managerId}
           onChangeId={() => { setChangeIdFocus('id'); setChangeIdOpen(true); }}
         />
+        <RankLeaderboardAd />
 
         {/* Change ID Modal */}
         <ChangeIdModal
@@ -240,8 +330,9 @@ function MainContent() {
             {/* Captain & Status Summary */}
             <section className="space-y-2 animate-fade-in" style={{ animationDelay: '150ms' }}>
               {(() => {
-                const capOverall = typeof captainStatus.vsOverall === 'number' ? captainStatus.vsOverall : 0;
-                const maxCap = Math.max(captainStatus.points, captainStatus.vsTop10k, typeof captainStatus.vsElite === 'number' ? captainStatus.vsElite : 0, capOverall);
+                const safeCap = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
+                const capOverall = safeCap(captainStatus.vsOverall);
+                const maxCap = Math.max(safeCap(captainStatus.points), safeCap(captainStatus.vsTop10k), safeCap(captainStatus.vsElite), capOverall);
                 const inPlayAllZero = playStatus.inPlay === 0 && playStatus.inPlayTop10k === 0 && (playStatus.inPlayElite == null || playStatus.inPlayElite === 0) && (playStatus.inPlayOverall == null || playStatus.inPlayOverall === 0);
                 const toPlayAllZero = playStatus.toPlay === 0 && playStatus.toPlayTop10k === 0 && (playStatus.toPlayElite == null || playStatus.toPlayElite === 0) && (playStatus.toPlayOverall == null || playStatus.toPlayOverall === 0);
                 // Top 2 "to play" players by differential importance (myMul - EO), like captain box shirts
@@ -269,16 +360,17 @@ function MainContent() {
                   .sort((a, b) => b.importance - a.importance)
                   .slice(0, 3);
                 const ComparisonBars = ({ values, labels, formatValue = (n: number) => String(n) }: { values: number[]; labels: string[]; formatValue?: (n: number) => string }) => {
-                  const max = Math.max(...values);
-                  if (max === 0) return null;
+                  const nums = values.map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0));
+                  const max = Math.max(...nums, 0);
+                  if (!(max > 0)) return null;
                   const barColors = ['bg-primary', 'bg-slate-500 dark:bg-slate-400', 'bg-amber-600/80 dark:bg-amber-500/70', 'bg-violet-500/80 dark:bg-violet-400/70'];
                   return (
-                    <div className="flex flex-col gap-1 mt-1.5" title={labels.map((l, i) => `${l}: ${values[i]}`).join(' · ')}>
-                      {values.map((v, i) => (
+                    <div className="flex flex-col gap-1 mt-1.5" title={labels.map((l, i) => `${l}: ${nums[i]}`).join(' · ')}>
+                      {nums.map((v, i) => (
                         <div key={i} className="flex items-center gap-1.5 min-w-0">
                           <span className="text-[10px] text-muted-foreground shrink-0 w-10 truncate">{labels[i]}</span>
                           <div className="flex-1 min-w-0 h-1.5 bg-muted rounded-full overflow-hidden">
-                            <div className={cn('h-full rounded-full transition-all', barColors[i])} style={{ width: `${max ? (v / max) * 100 : 0}%` }} />
+                            <div className={cn('h-full rounded-full transition-all', barColors[i])} style={{ width: `${(v / max) * 100}%` }} />
                           </div>
                           <span className="flex-shrink-0 w-8 h-6 flex items-center justify-center rounded-md bg-muted border border-border text-[10px] font-medium tabular-nums text-foreground">
                             {formatValue(v)}
@@ -315,9 +407,9 @@ function MainContent() {
                   </div>
                   {maxCap > 0 && (
                     <ComparisonBars
-                      values={[captainStatus.points, captainStatus.vsTop10k, typeof captainStatus.vsElite === 'number' ? captainStatus.vsElite : 0, captainStatus.vsOverall ?? 0]}
+                      values={[safeCap(captainStatus.points), safeCap(captainStatus.vsTop10k), safeCap(captainStatus.vsElite), safeCap(captainStatus.vsOverall)]}
                       labels={[t('games.you'), t('stats.top10k'), t('misc.elite'), t('misc.overall')]}
-                      formatValue={(n) => (Number.isInteger(n) ? String(n) : n.toFixed(1))}
+                      formatValue={(n) => (Number.isFinite(n) ? (Number.isInteger(n) ? String(n) : n.toFixed(1)) : '0')}
                     />
                   )}
                 </div>
@@ -424,6 +516,13 @@ function MainContent() {
         <div className="space-y-6">
           {/* Differentials & Threats - Side by side */}
           <section className="grid md:grid-cols-2 gap-4 md:gap-6 animate-fade-in" style={{ animationDelay: '125ms' }}>
+            {data.ownershipReady === false ? (
+              <div className="md:col-span-2 rounded-xl border border-border bg-card p-6 text-center space-y-2">
+                <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+                <p className="text-sm text-muted-foreground">{t('misc.ownershipUpdating')}</p>
+              </div>
+            ) : (
+              <>
             <div className="space-y-2">
               <DifferentialsGrid 
                 title={t('section.differentials')}
@@ -461,6 +560,8 @@ function MainContent() {
                 ⚠️ See all threats →
               </button>
             </div>
+              </>
+            )}
           </section>
 
           {/* Top 5 events affecting rank */}
@@ -542,7 +643,7 @@ function MainContent() {
           })()}
         </div>
 
-        {!isPremium && <MedRectBtf slot={1} />}
+        <RankInlineAd playwireSlot={1} />
 
         {/* ===== CHAPTER 3: YOUR SQUAD ===== */}
         <div id="squad" className="scroll-mt-28">
@@ -590,7 +691,7 @@ function MainContent() {
           />
         </section>
 
-        {!isPremium && <MedRectBtf slot={2} />}
+        <RankInlineAd playwireSlot={2} />
 
         {/* ===== CHAPTER 4: LIVE ACTION ===== */}
         <div id="live-action" className="scroll-mt-28">
@@ -677,7 +778,7 @@ function MainContent() {
           </div>
         </div>
 
-        {!isPremium && <MedRectBtf slot={3} />}
+        <RankInlineAd playwireSlot={3} />
 
         {/* ===== CHAPTER 5: THE GAINS ===== */}
         <div id="gains" className="scroll-mt-28">
@@ -708,7 +809,7 @@ function MainContent() {
           </div>
         </div>
 
-        {!isPremium && <MedRectBtf slot={4} />}
+        <RankInlineAd playwireSlot={4} />
 
         {/* ===== CHAPTER 6: THE THREATS ===== */}
         <div id="differentials" className="scroll-mt-28">
@@ -721,12 +822,21 @@ function MainContent() {
           <div className="space-y-6">
             {/* Team of Threats + Main Threats Table - Side by side on desktop */}
             <section className="grid lg:grid-cols-2 gap-4 md:gap-6 animate-fade-in min-w-0" style={{ animationDelay: '550ms' }}>
+              {data.ownershipReady === false ? (
+                <div className="lg:col-span-2 rounded-xl border border-border bg-card p-6 text-center space-y-2">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+                  <p className="text-sm text-muted-foreground">{t('misc.ownershipUpdating')}</p>
+                </div>
+              ) : (
+                <>
               <div className="min-w-0">
                 <ThreatsTeamPitch threats={unifiedThreats} />
               </div>
               <div id="threats-table" className="scroll-mt-28 min-w-0">
                 <MainThreats threats={unifiedThreats} />
               </div>
+                </>
+              )}
             </section>
           </div>
         </div>

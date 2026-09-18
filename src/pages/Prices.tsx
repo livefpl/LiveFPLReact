@@ -36,26 +36,86 @@ import {
 
 const LOGO_BASE = 'https://livefpl.us/figures/new_logos2';
 const PAGESIZE = 10;
-const TARGET_H = 1;
-const TARGET_M = 30;
+const PRICE_CHANGE_TZ = 'Europe/London';
 
 type SortKey = 'name' | 'team' | 'progressNow' | 'prediction' | 'progressPerHr';
 type SortDir = 'asc' | 'desc';
+
+function zonedParts(date: Date, timeZone: string) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+      .formatToParts(date)
+      .filter((p) => p.type !== 'literal')
+      .map((p) => [p.type, p.value])
+  );
+  let hour = Number(parts.hour);
+  if (hour === 24) hour = 0;
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour,
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+}
+
+function zonedLocalToUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+  timeZone: string
+): Date {
+  const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  const asZone = zonedParts(utcGuess, timeZone);
+  const asLocalMs = Date.UTC(
+    asZone.year,
+    asZone.month - 1,
+    asZone.day,
+    asZone.hour,
+    asZone.minute,
+    asZone.second
+  );
+  return new Date(utcGuess.getTime() - (asLocalMs - utcGuess.getTime()));
+}
+
+function nextUkMidnight(now: Date): Date {
+  const { year, month, day } = zonedParts(now, PRICE_CHANGE_TZ);
+  let midnight = zonedLocalToUtc(year, month, day, 0, 0, 0, PRICE_CHANGE_TZ);
+  if (now.getTime() >= midnight.getTime()) {
+    const nextDay = new Date(Date.UTC(year, month - 1, day + 1));
+    midnight = zonedLocalToUtc(
+      nextDay.getUTCFullYear(),
+      nextDay.getUTCMonth() + 1,
+      nextDay.getUTCDate(),
+      0,
+      0,
+      0,
+      PRICE_CHANGE_TZ
+    );
+  }
+  return midnight;
+}
 
 function useCountdown() {
   const [left, setLeft] = useState({ h: 0, m: 0, s: 0 });
 
   useEffect(() => {
-    const nextTargetUTC = (now: Date) => {
-      const t = new Date(
-        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), TARGET_H, TARGET_M, 0, 0)
-      );
-      return now >= t ? new Date(t.getTime() + 86400e3) : t;
-    };
-
     const tick = () => {
       const now = new Date();
-      const target = nextTargetUTC(now);
+      const target = nextUkMidnight(now);
       const ms = Math.max(0, target.getTime() - now.getTime());
       const total = Math.floor(ms / 1000);
       setLeft({

@@ -33,6 +33,10 @@ export function consumeDctLoadForceNetwork(): boolean {
 
 export interface VersionJson {
   gen: number;
+  /** 1 while livedata is being rebuilt post-deadline; API may return {} */
+  updating?: number;
+  /** 1 during preseason — frontend may redirect rank/prices/games → planner */
+  preseason?: number;
   version?: number;
   meter?: { N: number; timer: number; cooldown: number; dedupeTtl: number };
   store?: { ios: string; android: string };
@@ -89,10 +93,23 @@ export interface CacheDecision {
   useCache: boolean;
   cachedDct: FlaskDCT | null;
   versionGen: number;
+  /** True when version.json says livedata is rebuilding (updating === 1) */
+  updating: boolean;
+}
+
+/** True when Cloud Run returned empty/`{}` or a payload missing required rank fields. */
+export function isIncompleteDCT(dct: unknown): boolean {
+  if (!dct || typeof dct !== 'object') return true;
+  const d = dct as Record<string, unknown>;
+  if (Object.keys(d).length === 0) return true;
+  if (!Array.isArray(d.scores) || d.scores.length < 4) return true;
+  if (!Array.isArray(d.eo) || d.eo.length === 0) return true;
+  return false;
 }
 
 /**
  * Decide whether to use cached DCT or fetch from server.
+ * - updating=1: never use cache; caller should show Updating UI
  * - Same gen + no live games: use cache
  * - Same gen + live games + saved < 5 min ago: use cache
  * - Same gen + live games + saved >= 5 min ago: fetch (stale)
@@ -104,26 +121,36 @@ export async function decideDCTSource(
   options?: { forceNetwork?: boolean },
 ): Promise<CacheDecision> {
   const version = await fetchVersion();
+  const updating = Number(version.updating) === 1;
+
+  if (updating) {
+    return { useCache: false, cachedDct: null, versionGen: version.gen, updating: true };
+  }
 
   if (options?.forceNetwork) {
-    return { useCache: false, cachedDct: null, versionGen: version.gen };
+    return { useCache: false, cachedDct: null, versionGen: version.gen, updating: false };
   }
 
   const cached = getCachedDCT(managerId);
 
   if (!cached) {
-    return { useCache: false, cachedDct: null, versionGen: version.gen };
+    return { useCache: false, cachedDct: null, versionGen: version.gen, updating: false };
   }
 
   if (cached.gen !== version.gen) {
-    return { useCache: false, cachedDct: null, versionGen: version.gen };
+    return { useCache: false, cachedDct: null, versionGen: version.gen, updating: false };
+  }
+
+  // Never serve a previously cached incomplete payload
+  if (isIncompleteDCT(cached.dct)) {
+    return { useCache: false, cachedDct: null, versionGen: version.gen, updating: false };
   }
 
   const live = hasLiveGames(cached.dct);
   const ageMs = Date.now() - cached.savedAt;
   if (live && ageMs >= LIVE_STALE_MS) {
-    return { useCache: false, cachedDct: null, versionGen: version.gen };
+    return { useCache: false, cachedDct: null, versionGen: version.gen, updating: false };
   }
 
-  return { useCache: true, cachedDct: cached.dct, versionGen: version.gen };
+  return { useCache: true, cachedDct: cached.dct, versionGen: version.gen, updating: false };
 }

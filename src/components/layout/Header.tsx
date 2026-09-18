@@ -25,7 +25,9 @@ function SoccerBallIcon({ className }: { className?: string }) {
 }
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useFPLContext } from '@/contexts/FPLDataContext';
 import { useIsPremium } from '@/hooks/useIsPremium';
+import { liveLeaguesHubUrl, resolveManagerIdForLinks } from '@/lib/league-urls';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -44,7 +46,9 @@ export function Header() {
   const { pathname } = useLocation();
   const { resolvedTheme, setTheme } = useTheme();
   const { t, language, setLanguage, languages } = useLanguage();
+  const { managerId } = useFPLContext();
   const isPremium = useIsPremium();
+  const leaguesUrl = liveLeaguesHubUrl(resolveManagerIdForLinks(managerId));
 
   const toggleTheme = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
 
@@ -81,6 +85,11 @@ export function Header() {
               <span>{t('nav.rank')}</span>
             </a>
 
+            <a href="/planner" className={cn(navLinkClass, isPlanner && navLinkActiveClass)} aria-current={isPlanner ? 'page' : undefined}>
+              <Calendar className="h-4 w-4" />
+              <span>{t('nav.planner')}</span>
+            </a>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className={cn(navLinkClass, 'cursor-pointer border-0 bg-transparent')}>
@@ -91,7 +100,7 @@ export function Header() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-48">
                 <DropdownMenuItem asChild>
-                  <a href={`${BASE}/leagues`}>{t('nav.liveLeagues')}</a>
+                  <a href={leaguesUrl}>{t('nav.liveLeagues')}</a>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <a href={`${BASE}/league_stats`}>{t('nav.leagueStats')}</a>
@@ -107,11 +116,6 @@ export function Header() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-
-            <a href="/planner" className={cn(navLinkClass, isPlanner && navLinkActiveClass)} aria-current={isPlanner ? 'page' : undefined}>
-              <Calendar className="h-4 w-4" />
-              <span>{t('nav.planner')}</span>
-            </a>
 
             <a href={`${BASE}/prices`} className={cn(navLinkClass, isPrices && navLinkActiveClass)} aria-current={isPrices ? 'page' : undefined}>
               <DollarSign className="h-4 w-4" />
@@ -245,7 +249,7 @@ export function Header() {
           </div>
       </div>
 
-      {/* Mobile: tab bar (Rank / Leagues / Planner / Prices / Mobile App) — Games in More */}
+      {/* Mobile: tab bar (Rank / Planner / Leagues / Prices / Mobile App) — Games in More */}
       <nav
         className="site-mobile-tabs md:hidden flex items-center justify-around border-t border-border bg-background px-0.5 min-h-[2.5rem]"
         aria-label={t('nav.mainNavigation')}
@@ -254,13 +258,13 @@ export function Header() {
           <TrendingUp className="h-4 w-4 shrink-0" />
           <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.rank')}</span>
         </a>
-        <a href={`${BASE}/leagues`} className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5')}>
-          <Trophy className="h-4 w-4 shrink-0" />
-          <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.leagues')}</span>
-        </a>
         <a href="/planner" className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5', isPlanner && navLinkMobileActiveClass)} aria-current={isPlanner ? 'page' : undefined}>
           <Calendar className="h-4 w-4 shrink-0" />
           <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.planner')}</span>
+        </a>
+        <a href={leaguesUrl} className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5')}>
+          <Trophy className="h-4 w-4 shrink-0" />
+          <span className="text-[10px] truncate w-full text-center leading-tight">{t('nav.leagues')}</span>
         </a>
         <a href={`${BASE}/prices`} className={cn(navLinkClass, 'flex flex-col items-center justify-center gap-0 min-w-0 flex-1 py-1.5', isPrices && navLinkMobileActiveClass)} aria-current={isPrices ? 'page' : undefined}>
           <DollarSign className="h-4 w-4 shrink-0" />

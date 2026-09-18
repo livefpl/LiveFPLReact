@@ -93,9 +93,9 @@ export const SUMMARY_FALLS_ALREADY: SummaryPlayer[] = [
 export const SUMMARY_FALLS_PROJECTED: SummaryPlayer[] = [];
 
 export const TEAMS: Record<number, string> = {
-  1: 'Arsenal', 2: 'Aston Villa', 3: 'Brentford', 4: 'Bournemouth', 5: 'Brighton', 6: 'Burnley',
-  7: 'Chelsea', 8: 'Crystal Palace', 9: 'Everton', 10: 'Fulham', 11: 'Leeds', 12: 'Liverpool',
-  13: 'Man City', 14: 'Man Utd', 15: 'Newcastle', 16: "Nott'm Forest", 17: 'Sunderland', 18: 'Spurs', 19: 'West Ham', 20: 'Wolves',
+  1: 'Arsenal', 2: 'Aston Villa', 3: 'Bournemouth', 4: 'Brentford', 5: 'Brighton', 6: 'Chelsea',
+  7: 'Coventry City', 8: 'Crystal Palace', 9: 'Everton', 10: 'Fulham', 11: 'Hull City', 12: 'Ipswich Town',
+  13: 'Leeds', 14: 'Liverpool', 15: 'Man City', 16: 'Man Utd', 17: 'Newcastle', 18: "Nott'm Forest", 19: 'Spurs', 20: 'Sunderland',
 };
 
 export const TEAM_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];

@@ -1,4 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+import { liveLeagueTableUrl } from '@/lib/league-urls';
 import { Edit3, Trophy, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,11 +18,12 @@ interface RankHeadProps {
   teamName: string;
   gameweek: number;
   leagues?: League[];
+  managerId?: number | null;
   onChangeId?: () => void;
   onLeagueSelect?: (leagueId: number) => void;
 }
 
-export function RankHead({ teamName, gameweek, leagues = [], onChangeId, onLeagueSelect }: RankHeadProps) {
+export function RankHead({ teamName, gameweek, leagues = [], managerId, onChangeId, onLeagueSelect }: RankHeadProps) {
   const { t } = useLanguage();
   
   return (
@@ -56,7 +58,7 @@ export function RankHead({ teamName, gameweek, leagues = [], onChangeId, onLeagu
                   asChild
                   className="cursor-pointer"
                 >
-                  <a href={`https://www.livefpl.net/leagues/${league.id}`} target="_blank" rel="noopener noreferrer">
+                  <a href={liveLeagueTableUrl(league.id, managerId)} target="_blank" rel="noopener noreferrer">
                     <span className="truncate">{league.name}</span>
                   </a>
                 </DropdownMenuItem>

@@ -1,7 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
-import type { PositionRating, TeamRatings as TeamRatingsType } from '@/types/fpl-data';
+import type { PositionRating } from '@/types/fpl-data';
 
 export interface TeamRatingsProps {
   templateRating: string;
@@ -9,8 +9,14 @@ export interface TeamRatingsProps {
   positions: PositionRating[];
 }
 
+function safePct(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
 export function TeamRatings({ templateRating, templatePercentage, positions }: TeamRatingsProps) {
   const { t } = useLanguage();
+  const templatePct = safePct(templatePercentage);
 
   const getRatingColor = (rating: string) => {
     switch (rating) {
@@ -39,24 +45,27 @@ export function TeamRatings({ templateRating, templatePercentage, positions }: T
             <span className="text-sm font-medium">{t('ratings.templateRating')}</span>
             <span className="font-bold text-primary">{templateRating}</span>
           </div>
-          <Progress value={templatePercentage} className="h-2" />
-          <span className="text-xs text-muted-foreground mt-1 block">{templatePercentage.toFixed(1)}%</span>
+          <Progress value={templatePct} className="h-2" />
+          <span className="text-xs text-muted-foreground mt-1 block">{templatePct.toFixed(1)}%</span>
         </div>
 
         {/* Position Ratings */}
         <div className="space-y-2">
-          {positions.map((pos, idx) => (
-            <div key={idx} className="flex items-center gap-3">
-              <span className="w-20 text-sm text-muted-foreground">{pos.position}</span>
-              <div className="flex-1">
-                <Progress value={pos.percentage} className="h-1.5" />
+          {positions.map((pos, idx) => {
+            const pct = safePct(pos.percentage);
+            return (
+              <div key={idx} className="flex items-center gap-3">
+                <span className="w-20 text-sm text-muted-foreground">{pos.position}</span>
+                <div className="flex-1">
+                  <Progress value={pct} className="h-1.5" />
+                </div>
+                <span className={cn("w-16 text-xs font-medium text-right", getRatingColor(pos.rating))}>
+                  {pos.rating === 'Light' ? t('ratings.light') : pos.rating === 'Average' ? t('ratings.average') : pos.rating === 'Heavy' ? t('ratings.heavy') : pos.rating}
+                </span>
+                <span className="w-12 text-xs text-muted-foreground text-right">{pct.toFixed(1)}%</span>
               </div>
-              <span className={cn("w-16 text-xs font-medium text-right", getRatingColor(pos.rating))}>
-                {pos.rating === 'Light' ? t('ratings.light') : pos.rating === 'Average' ? t('ratings.average') : pos.rating === 'Heavy' ? t('ratings.heavy') : pos.rating}
-              </span>
-              <span className="w-12 text-xs text-muted-foreground text-right">{pos.percentage.toFixed(1)}%</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -25,18 +25,18 @@ let predictionsCache: Record<string, number> | null = null;
 
 // Team name to ID mapping (tz from API)
 export const TEAM_ID_TO_NAME: Record<number, string> = {
-  1: 'Arsenal', 2: 'Aston Villa', 3: 'Burnley', 4: 'Bournemouth',
-  5: 'Brentford', 6: 'Brighton', 7: 'Chelsea', 8: 'Crystal Palace',
-  9: 'Everton', 10: 'Fulham', 11: 'Leeds', 12: 'Liverpool',
-  13: 'Man City', 14: 'Man Utd', 15: 'Newcastle', 16: "Nott'm Forest",
-  17: 'Sunderland', 18: 'Spurs', 19: 'West Ham', 20: 'Wolves',
+  1: 'Arsenal', 2: 'Aston Villa', 3: 'Bournemouth', 4: 'Brentford',
+  5: 'Brighton', 6: 'Chelsea', 7: 'Coventry City', 8: 'Crystal Palace',
+  9: 'Everton', 10: 'Fulham', 11: 'Hull City', 12: 'Ipswich Town',
+  13: 'Leeds', 14: 'Liverpool', 15: 'Man City', 16: 'Man Utd',
+  17: 'Newcastle', 18: "Nott'm Forest", 19: 'Spurs', 20: 'Sunderland',
 };
 
 export const TEAM_CODES: Record<number, string> = {
-  1: 'ARS', 2: 'AVL', 3: 'BUR', 4: 'BOU', 5: 'BRE', 6: 'BHA',
-  7: 'CHE', 8: 'CRY', 9: 'EVE', 10: 'FUL', 11: 'LEE', 12: 'LIV',
-  13: 'MCI', 14: 'MUN', 15: 'NEW', 16: 'NFO', 17: 'SUN', 18: 'TOT',
-  19: 'WHU', 20: 'WOL',
+  1: 'ARS', 2: 'AVL', 3: 'BOU', 4: 'BRE', 5: 'BHA', 6: 'CHE',
+  7: 'COV', 8: 'CRY', 9: 'EVE', 10: 'FUL', 11: 'HUL', 12: 'IPS',
+  13: 'LEE', 14: 'LIV', 15: 'MCI', 16: 'MUN', 17: 'NEW', 18: 'NFO',
+  19: 'TOT', 20: 'SUN',
 };
 
 export const TEAM_NAME_TO_ID: Record<string, number> = Object.fromEntries(

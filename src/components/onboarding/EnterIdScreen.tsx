@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,14 +44,26 @@ function useT() {
 
 interface EnterIdScreenProps {
   onSubmit: (managerId: number) => Promise<void>;
+  /** Prefill (e.g. previous season ID after GW1 rollover) */
+  initialId?: number | null;
+  /** Optional note under the title (e.g. new season / confirm ID) */
+  banner?: string | null;
 }
 
-export function EnterIdScreen({ onSubmit }: EnterIdScreenProps) {
+export function EnterIdScreen({ onSubmit, initialId, banner }: EnterIdScreenProps) {
   const t = useT();
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState(() =>
+    initialId != null && initialId > 0 ? String(initialId) : ''
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialId != null && initialId > 0) {
+      setInputValue(String(initialId));
+    }
+  }, [initialId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +98,9 @@ export function EnterIdScreen({ onSubmit }: EnterIdScreenProps) {
           </div>
           <p className="text-xs text-muted-foreground -mt-1 mb-1">{t('onboarding.byRagabolly')}</p>
           <CardTitle className="text-2xl font-bold">{t('onboarding.title')}</CardTitle>
+          {banner ? (
+            <p className="text-sm text-primary font-medium">{banner}</p>
+          ) : null}
           <CardDescription className="text-base leading-relaxed space-y-2">
             <span className="block">{t('onboarding.description1a')}<strong>{t('onboarding.description1b')}</strong></span>
             <span className="block text-sm text-muted-foreground">{t('onboarding.description2')}</span>

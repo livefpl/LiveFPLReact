@@ -1,9 +1,14 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useFPLContext } from '@/contexts/FPLDataContext';
+import { liveLeaguesHubUrl, resolveManagerIdForLinks } from '@/lib/league-urls';
+import { isFreestarAds } from '@/lib/ad-network';
 
 const BASE = 'https://www.livefpl.net';
 
 export function Footer() {
   const { t } = useLanguage();
+  const { managerId } = useFPLContext();
+  const leaguesUrl = liveLeaguesHubUrl(resolveManagerIdForLinks(managerId));
   return (
     <footer className="bg-slate-900 text-slate-100 mt-auto">
       <div className="max-w-[112rem] mx-auto px-6 sm:px-8 pt-12 pb-6">
@@ -32,7 +37,7 @@ export function Footer() {
           <div className="flex flex-col min-w-[140px]">
             <h4 className="text-base font-bold mb-4">{t('footer.liveTools')}</h4>
             <a href={`${BASE}/rank`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Live Rank</a>
-            <a href={`${BASE}/leagues`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Live Leagues</a>
+            <a href={leaguesUrl} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Live Leagues</a>
             <a href={`${BASE}/games`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Live Games & Bonus</a>
             <a href={`${BASE}/whatif`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">What if? Rank for all Scenarios</a>
             <a href={`${BASE}/autosubs`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Live Auto-Subs</a>
@@ -66,6 +71,11 @@ export function Footer() {
           <div className="flex flex-col min-w-[140px]">
             <h4 className="text-base font-bold mb-4">{t('footer.privacyPolicy')}</h4>
             <a href={`${BASE}/privacy.pdf`} className="text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">Privacy Policy</a>
+            {isFreestarAds() && (
+              <button id="pmLink" type="button" className="text-left text-slate-400 hover:text-green-400 py-2 mt-1 transition-colors">
+                {t('footer.privacyManager')}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col min-w-[100px]">

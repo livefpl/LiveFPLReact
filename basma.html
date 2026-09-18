@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المقام بالأرقام · بصمة صوتك</title>
+  <link rel="icon" href="https://livefpl.us/maqam-logo.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="https://livefpl.us/maqam-logo.jpg">
+  <meta property="og:image" content="https://livefpl.us/maqam-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #e0bf5c;
+      --gold-deep: #bd9f57;
+      --gold-glow: #ffe9a0;
+      --ivory: #f9f3d7;
+      --ink: #000000;
+      --panel: rgba(6, 10, 12, 0.78);
+      --line: rgba(18, 201, 212, 0.28);
+      --line-gold: rgba(224, 191, 92, 0.35);
+      --teal: #12c9d4;
+      --cyan: #12c9d4;
+      --cyan-bright: #7ef0f7;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --low: #e0bf5c;
+      --high: #12c9d4;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      color: var(--ivory);
+      background: radial-gradient(1000px 640px at 78% -8%, rgba(224, 191, 92, 0.18), transparent 52%),
+                  radial-gradient(900px 600px at -8% 108%, rgba(18, 201, 212, 0.16), transparent 48%),
+                  linear-gradient(165deg, #050708 0%, #000000 48%, #061014 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(18, 201, 212, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(224, 191, 92, 0.07), transparent 38%),
+        repeating-linear-gradient(90deg, transparent 0 14px, rgba(18, 201, 212, 0.035) 14px 15px),
+        repeating-linear-gradient(0deg, transparent 0 14px, rgba(224, 191, 92, 0.03) 14px 15px);
+      mask-image: radial-gradient(circle at 50% 28%, black 18%, transparent 78%);
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb.a { width: 280px; height: 280px; background: rgba(224, 191, 92, 0.2); top: -80px; left: 8%; }
+    .orb.b { width: 340px; height: 340px; background: rgba(18, 201, 212, 0.14); bottom: -90px; right: 4%; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+    }
+
+    header.hero { text-align: center; margin-bottom: 12px; }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .brand-logo {
+      width: clamp(84px, 22vw, 120px);
+      height: clamp(84px, 22vw, 120px);
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(224, 191, 92, 0.55);
+      box-shadow:
+        0 0 0 1px rgba(18, 201, 212, 0.25),
+        0 0 28px rgba(18, 201, 212, 0.22),
+        0 0 40px rgba(224, 191, 92, 0.18);
+      background: #000;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-family: "Cairo", sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.1rem, 3.4vw, 1.45rem);
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+    .brand-name .w1 { color: #f5f5f0; }
+    .brand-name .w2 { color: var(--cyan); }
+
+    header.hero h1 {
+      font-family: "Amiri", serif;
+      letter-spacing: 0.04em;
+      font-size: clamp(1.2rem, 3.2vw, 1.55rem);
+      margin: 4px 0 0;
+      background: linear-gradient(90deg, #fff4d4, var(--gold), var(--cyan-bright));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub { margin: 4px 0 0; color: #b8a888; font-size: 0.82rem; line-height: 1.4; }
+    .hero-en { margin: 2px 0 0; color: #8d7f66; font-size: 0.72rem; letter-spacing: 0.04em; }
+
+    .nav-links { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(18, 201, 212, 0.4);
+      background: rgba(18, 201, 212, 0.08);
+    }
+    .nav-links a:hover { filter: brightness(1.1); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(16px);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .panel h2, .panel h3 {
+      margin: 0 0 6px;
+      font-family: "Amiri", serif;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .panel h2 { font-size: 1.1rem; }
+    .panel h3 { font-size: 0.98rem; }
+
+    .lead { margin: 0 0 8px; color: #d9cba8; font-size: 0.82rem; line-height: 1.45; }
+    .privacy { margin: 0; font-size: 0.7rem; color: #8d7f66; line-height: 1.4; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(232, 200, 114, 0.2);
+      background: rgba(0, 0, 0, 0.22);
+      text-align: center;
+      min-height: 44px;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.68rem;
+      background: #3a342c;
+      color: #8a7d67;
+    }
+
+    .step.done .step-num { background: var(--teal); color: #042f2e; }
+    .step.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(232, 200, 114, 0.25); }
+    .step.active .step-num { background: var(--gold); color: #1a140c; }
+    .step-title { font-weight: 600; color: #f6ecd7; font-size: 0.65rem; line-height: 1.2; }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      color: #1a140c;
+      background: linear-gradient(180deg, #f3de9a, var(--gold-deep));
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 14px rgba(201, 162, 39, 0.2);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+    button:disabled { background: #3a342c; color: #8a7d67; box-shadow: none; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(180deg, #7ef0f7, #0ea6b1);
+      color: #031416;
+      box-shadow: 0 6px 14px rgba(18, 201, 212, 0.28);
+    }
+    button.ghost { background: transparent; color: var(--gold); border: 1px solid var(--line); box-shadow: none; }
+    button.danger, button.recording {
+      background: linear-gradient(180deg, #fda4af, #e11d48);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.28);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+      justify-content: center;
+    }
+
+    .record-card.hidden, .hidden { display: none !important; }
+
+    .mic-viz {
+      width: min(100%, 160px);
+      aspect-ratio: 1;
+      margin: 8px auto 4px;
+      border-radius: 50%;
+      border: 2px solid rgba(232, 200, 114, 0.28);
+      background: radial-gradient(circle at 50% 50%, rgba(232, 200, 114, 0.12), transparent 62%), rgba(0,0,0,0.28);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .mic-viz canvas { width: 78%; height: 78%; }
+    .mic-viz.recording {
+      border-color: var(--rose);
+      box-shadow: 0 0 28px rgba(251, 113, 133, 0.25);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    .mic-viz.vowel-ee { border-color: rgba(167, 139, 250, 0.35); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .status-line {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #d9cba8;
+      min-height: 1.2em;
+      margin: 4px 0 0;
+    }
+    .status-line.error { color: var(--rose); }
+    .status-line.ok { color: var(--teal); }
+
+    .note-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(232, 200, 114, 0.28);
+      background: rgba(0,0,0,0.28);
+      min-width: 76px;
+    }
+    .note-pill .note-name { font-family: "Amiri", serif; font-size: 1.1rem; color: var(--gold); line-height: 1; }
+    .note-pill.high .note-name { color: var(--teal); }
+    .note-pill.ee .note-name { color: var(--violet); }
+    .note-pill .note-hz { font-size: 0.68rem; color: #b8a888; }
+    .note-pill .note-cents { font-size: 0.62rem; color: #8d7f66; }
+
+    .result-pair {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 8px;
+    }
+
+    /* ── Report ── */
+    .report-headline {
+      font-family: "Amiri", serif;
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      line-height: 1.45;
+      text-align: center;
+      margin: 0 0 10px;
+      color: #fff4d4;
+      background: linear-gradient(135deg, #fff4d4 0%, var(--gold) 50%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid rgba(232, 200, 114, 0.25);
+      background: rgba(0,0,0,0.28);
+      color: #e8d7a8;
+    }
+    .chip.gold { border-color: rgba(232,200,114,0.4); color: var(--gold); }
+    .chip.teal { border-color: rgba(45,212,191,0.35); color: var(--teal); }
+    .chip.violet { border-color: rgba(167,139,250,0.35); color: var(--violet); }
+
+    .dials {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dial {
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(232, 200, 114, 0.15);
+      text-align: center;
+    }
+
+    .dial-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: #f6ecd7;
+    }
+
+    .dial-hint {
+      font-size: 0.62rem;
+      color: #8d7f66;
+      line-height: 1.3;
+      margin-bottom: 6px;
+      min-height: 2.4em;
+    }
+
+    .dial-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      direction: ltr;
+    }
+
+    .dial-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+    .dial-fill.warmth { background: linear-gradient(90deg, #92400e, var(--gold)); }
+    .dial-fill.richness { background: linear-gradient(90deg, #065f46, var(--teal)); }
+    .dial-fill.brightness { background: linear-gradient(90deg, #5b21b6, var(--violet)); }
+
+    .dial-val { font-size: 0.68rem; color: #8d7f66; margin-top: 4px; }
+
+
+
+    .prose-report {
+      margin: 0 0 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(232, 200, 114, 0.18);
+    }
+    .prose-report p {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+      color: #e8d7a8;
+      line-height: 1.55;
+    }
+    .prose-report p:last-child { margin-bottom: 0; }
+    .prose-report strong { color: var(--gold); font-weight: 700; }
+
+    .piano-block {
+      margin: 0 0 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(232, 200, 114, 0.18);
+    }
+    .piano-block h3 {
+      margin: 0 0 4px;
+      font-family: "Amiri", serif;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+    .piano-meta {
+      margin: 0 0 8px;
+      font-size: 0.75rem;
+      color: #b8a888;
+      line-height: 1.4;
+    }
+    .piano {
+      position: relative;
+      direction: ltr;
+      height: 88px;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .piano-whites {
+      display: flex;
+      height: 100%;
+      border: 1px solid rgba(232,200,114,0.25);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #1a1612;
+    }
+    .piano-white {
+      flex: 1;
+      border-inline-end: 1px solid rgba(0,0,0,0.35);
+      background: linear-gradient(180deg, #fff6e8, #e8dcc4);
+      position: relative;
+    }
+    .piano-white:last-child { border-inline-end: none; }
+    .piano-white.on-low {
+      background: linear-gradient(180deg, #f3de9a, var(--gold-deep));
+      box-shadow: inset 0 0 0 2px rgba(201,162,39,0.7);
+    }
+    .piano-white.on-high {
+      background: linear-gradient(180deg, #7ef0f7, #0ea6b1);
+      box-shadow: inset 0 0 0 2px rgba(18,201,212,0.7);
+    }
+    .piano-white.on-both {
+      background: linear-gradient(180deg, #f3de9a 0%, #5eead4 100%);
+      box-shadow: inset 0 0 0 2px rgba(232,200,114,0.8);
+    }
+    .piano-blacks {
+      position: absolute;
+      inset: 0 0 38% 0;
+      pointer-events: none;
+    }
+    .piano-black {
+      position: absolute;
+      top: 0;
+      width: 7.2%;
+      height: 100%;
+      background: linear-gradient(180deg, #2a2420, #0b0a09);
+      border-radius: 0 0 3px 3px;
+      border: 1px solid rgba(0,0,0,0.5);
+      transform: translateX(-50%);
+    }
+    .piano-black.on-low {
+      background: linear-gradient(180deg, #c9a227, #8a7018);
+      box-shadow: 0 0 8px rgba(232,200,114,0.45);
+    }
+    .piano-black.on-high {
+      background: linear-gradient(180deg, #2dd4bf, #0f766e);
+      box-shadow: 0 0 8px rgba(45,212,191,0.45);
+    }
+    .piano-black.on-both {
+      background: linear-gradient(180deg, #c9a227, #0f766e);
+    }
+    .piano-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: #8d7f66;
+    }
+    .piano-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-inline-end: 4px;
+      vertical-align: -1px;
+    }
+    .piano-legend .lo { background: var(--gold); }
+    .piano-legend .hi { background: var(--teal); }
+
+    .hist {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 140px;
+      direction: ltr;
+      padding: 8px 4px 0;
+      border-bottom: 1px solid rgba(232,200,114,0.2);
+      margin-top: 6px;
+    }
+    .hist-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .hist-pct {
+      font-size: 0.62rem;
+      color: #d9cba8;
+      line-height: 1;
+    }
+    .hist-bar {
+      width: 100%;
+      max-width: 36px;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, var(--gold), var(--gold-deep));
+      min-height: 2px;
+      transition: height 0.45s ease;
+    }
+    .hist-col:nth-child(even) .hist-bar {
+      background: linear-gradient(180deg, var(--teal), #0ea6b1);
+    }
+    .hist-label {
+      font-size: 0.65rem;
+      color: #8d7f66;
+    }
+
+    .share-block {
+      margin: 0 0 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(232, 200, 114, 0.18);
+    }
+
+    .share-block h3 {
+      margin: 0 0 4px;
+      font-family: "Amiri", serif;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+
+    .share-block .share-lead {
+      margin: 0 0 8px;
+      font-size: 0.7rem;
+      color: #8d7f66;
+      line-height: 1.35;
+    }
+
+    .share-stack {
+      display: flex;
+      height: 28px;
+      border-radius: 8px;
+      overflow: hidden;
+      direction: ltr;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .share-stack > span {
+      display: block;
+      height: 100%;
+      min-width: 0;
+      transition: width 0.45s ease;
+    }
+
+    .share-legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .share-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      color: #d9cba8;
+    }
+
+    .share-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .share-bars {
+      margin-top: 10px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .share-bar-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 36px;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #d9cba8;
+      direction: ltr;
+    }
+
+    .share-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .share-bar-track > i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      font-style: normal;
+    }
+
+    .contrast-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .contrast-card {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(232, 200, 114, 0.18);
+    }
+    .contrast-card.aa { border-color: rgba(232,200,114,0.35); }
+    .contrast-card.ee { border-color: rgba(167,139,250,0.35); }
+
+    .contrast-card h4 {
+      margin: 0 0 4px;
+      font-family: "Amiri", serif;
+      font-size: 0.95rem;
+    }
+    .contrast-card.aa h4 { color: var(--gold); }
+    .contrast-card.ee h4 { color: var(--violet); }
+    .contrast-card p { margin: 0; font-size: 0.75rem; color: #b8a888; line-height: 1.4; }
+
+    .pitch-compare {
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(232, 200, 114, 0.15);
+    }
+
+    .pitch-compare h4 {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-family: "Amiri", serif;
+    }
+
+    .mini-bar-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 36px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.72rem;
+      color: #b8a888;
+    }
+
+    .mini-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      direction: ltr;
+      display: flex;
+    }
+
+    .mini-bar span { height: 100%; }
+    .mini-bar .low-bar { background: var(--gold); }
+    .mini-bar .high-bar { background: var(--teal); }
+
+    .radar-wrap {
+      position: relative;
+      width: min(100%, 300px);
+      margin: 0 auto 6px;
+      aspect-ratio: 1;
+    }
+    .radar-wrap canvas { width: 100%; height: 100%; display: block; }
+
+    .radar-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .radar-toggles button {
+      font-size: 0.68rem;
+      padding: 5px 8px;
+      background: rgba(0,0,0,0.28);
+      color: #b8a888;
+      border: 1px solid rgba(232,200,114,0.2);
+      box-shadow: none;
+    }
+    .radar-toggles button.active {
+      background: linear-gradient(180deg, #f3de9a, var(--gold-deep));
+      color: #1a140c;
+      border-color: var(--gold);
+    }
+
+    .radar-disclaimer {
+      text-align: center;
+      font-size: 0.68rem;
+      color: #8d7f66;
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+
+    .instrument-section { margin-top: 4px; }
+
+    .instrument-hit {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 4px 0;
+      font-size: 0.88rem;
+    }
+    .instrument-hit strong { color: #d9cba8; }
+    .instrument-hit:first-child strong { color: var(--gold); }
+    .instrument-hit .pct { color: #8d7f66; font-size: 0.78rem; white-space: nowrap; }
+
+    .caveat {
+      font-size: 0.68rem;
+      color: #8d7f66;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    details.details { margin-top: 8px; }
+    details.details summary {
+      cursor: pointer;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.8rem;
+      list-style: none;
+      padding: 2px 0;
+    }
+    details.details summary::-webkit-details-marker { display: none; }
+
+    .harm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .harm-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 42px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.75rem;
+      color: #d9cba8;
+    }
+
+    .harm-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      direction: ltr;
+    }
+    .harm-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+    }
+    .harm-bar.high > span { background: linear-gradient(90deg, #0ea6b1, var(--teal)); }
+    .harm-bar.ee > span { background: linear-gradient(90deg, #6d28d9, var(--violet)); }
+
+    .or-sep {
+      width: 100%;
+      text-align: center;
+      color: #8d7f66;
+      font-size: 0.72rem;
+      margin: 2px 0;
+    }
+    .upload-wrap { display: inline-flex; }
+    .upload-wrap input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+    .upload-wrap.busy button { opacity: 0.6; pointer-events: none; }
+
+    #card-song {
+      scroll-margin-top: 12px;
+      border-color: rgba(18, 201, 212, 0.38);
+    }
+    #card-song h2 { color: var(--cyan-bright); }
+    .song-prog {
+      display: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+      margin: 10px 0 4px;
+    }
+    .song-prog.on { display: block; }
+    .song-prog > div {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--gold), var(--teal));
+      transition: width 0.18s ease;
+    }
+    .song-result .dials { margin-top: 10px; }
+
+    .results.hidden { display: none; }
+
+    @media (max-width: 640px) {
+      .steps { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+      .step-title { font-size: 0.58rem; }
+      .dials, .contrast-cards, .harm-grid { grid-template-columns: 1fr; }
+      .share-legend { grid-template-columns: repeat(2, 1fr); }
+      .app { padding: 10px 10px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+
+  <div class="app">
+    <header class="hero">
+      <div class="brand-lockup">
+        <img class="brand-logo" src="https://livefpl.us/maqam-logo.jpg" width="120" height="120" alt="المقام بالأرقام">
+        <p class="brand-name"><span class="w1">المقام</span> <span class="w2">بالأرقام</span></p>
+      </div>
+      <h1>بصمة صوتك</h1>
+      <p class="hero-en">Your Voice Footprint</p>
+      <p class="hero-sub">أقل آآآه وأعلى آآآه · سجّل أو ارفع ملف</p>
+      <div class="nav-links">
+        <a href="maqam.html">← تعليم المقامات</a>
+        <a href="#card-song">أغنية</a>
+      </div>
+    </header>
+
+    <div class="steps" id="progress-steps"></div>
+
+    <section class="panel record-card" id="card-rec">
+      <h2 id="step-title">—</h2>
+      <p class="lead" id="step-lead">—</p>
+      <div class="mic-viz" id="viz-rec">
+        <canvas id="canvas-rec" width="220" height="220"></canvas>
+      </div>
+      <p class="status-line" id="status-rec">جاهز</p>
+      <div class="card-actions" id="rec-actions">
+        <button class="primary" id="btn-rec" type="button">سجّل</button>
+        <button class="danger hidden" id="btn-stop" type="button">وقف</button>
+        <span class="or-sep" id="or-sep">أو</span>
+        <label class="upload-wrap" id="upload-wrap">
+          <button class="ghost" id="btn-upload" type="button">ارفع ملف صوت</button>
+          <input type="file" id="file-rec" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.aac">
+        </label>
+        <button class="ghost hidden" id="btn-redo-step" type="button">أعد</button>
+      </div>
+      <div class="result-pair hidden" id="preview-rec"></div>
+    </section>
+
+    <section class="panel results hidden" id="results">
+      <p class="report-headline" id="report-headline">—</p>
+
+      <div class="chips-row" id="chips-row"></div>
+
+      <div class="instrument-section" style="margin-bottom:12px">
+        <h3>أقرب آلة</h3>
+        <div id="instrument-box">—</div>
+        <p class="caveat">تقريبي — مقارنة طيفية مش تشخيص</p>
+      </div>
+
+      <div class="piano-block">
+        <h3>النغمات على البيانو</h3>
+        <p class="piano-meta" id="piano-meta">—</p>
+        <div class="piano" id="piano"></div>
+        <div class="piano-legend">
+          <span><i class="lo"></i>أقل</span>
+          <span><i class="hi"></i>أعلى</span>
+        </div>
+      </div>
+
+      <div class="dials" id="dials">
+        <div class="dial">
+          <div class="dial-label">ناعم؟</div>
+          <div class="dial-hint">نسبة لآلات وأصوات معتادة · عالي = أساس أقوى</div>
+          <div class="dial-track"><div class="dial-fill warmth" id="dial-warmth" style="width:0%"></div></div>
+          <div class="dial-val" id="val-warmth">—</div>
+        </div>
+        <div class="dial">
+          <div class="dial-label">مليان؟</div>
+          <div class="dial-hint">نسبة لآلات وأصوات معتادة · عالي = طبقات وسط أقوى</div>
+          <div class="dial-track"><div class="dial-fill richness" id="dial-richness" style="width:0%"></div></div>
+          <div class="dial-val" id="val-richness">—</div>
+        </div>
+        <div class="dial">
+          <div class="dial-label">لمّاع؟</div>
+          <div class="dial-hint">نسبة لآلات وأصوات معتادة · عالي = بريق الطبقات العالية</div>
+          <div class="dial-track"><div class="dial-fill brightness" id="dial-brightness" style="width:0%"></div></div>
+          <div class="dial-val" id="val-brightness">—</div>
+        </div>
+      </div>
+
+      <div class="prose-report" id="prose-report"></div>
+
+      <div class="share-block">
+        <h3>توزيع قوة الطبقات</h3>
+        <p class="share-lead">كل عمود = نصيب طبقة من مجموع ١٠٠٪ · H1 الأساس · H2…H8 فوقها</p>
+        <div class="radar-toggles" id="share-toggles">
+          <button type="button" data-share="avg" class="active">المتوسط</button>
+          <button type="button" data-share="low">واطي</button>
+          <button type="button" data-share="high">عالي</button>
+        </div>
+        <div class="hist" id="harm-hist"></div>
+      </div>
+
+
+      <div class="radar-toggles hidden" id="radar-toggles">
+        <button type="button" data-mode="aa-range" class="active">واطي→عالي</button>
+      </div>
+      <div class="radar-wrap">
+        <canvas id="radar" width="560" height="560"></canvas>
+      </div>
+      <p class="radar-disclaimer">شكل البصمة · الأطراف مقاسة · الوسط تقدير</p>
+
+      <details class="details">
+        <summary>تفاصيل + توافقيات</summary>
+        <div class="result-pair" id="result-notes" style="margin-top:8px"></div>
+        <div id="tops" style="margin-top:8px"></div>
+        <p class="privacy" style="margin:6px 0">١ = أقوى توافقي · نسبية</p>
+        <div class="harm-grid" id="harm-details"></div>
+      </details>
+
+      <div class="card-actions" style="margin-top:10px">
+        <button class="primary" id="btn-share" type="button">شارك</button>
+        <button class="ghost" id="btn-reset" type="button">من جديد</button>
+      </div>
+    </section>
+
+      <details class="panel details">
+      <summary>إيه البصمة؟</summary>
+      <p class="lead" style="margin:8px 0 0">H1 الأساس + H2…H8 مضاعفاته — نسب القوة = لون الصوت. مش تحقق هوية.</p>
+    </details>
+
+    <section class="panel" id="card-song">
+      <h2>أغنية · عزل الصوت</h2>
+      <p class="hero-en">Upload a song · isolate vocals · average harmonic fingerprint</p>
+      <p class="lead">ارفع أغنية (MP3 / WAV / M4A). بنعزل الصوت التقريبي من المزيج، وبعدين نحسب متوسط توزيع H1…H8 على المقاطع المغنّاة — مش نغمة واحدة ثابتة.</p>
+      <div class="card-actions">
+        <label class="upload-wrap" id="song-upload-wrap">
+          <button class="primary" id="btn-song-upload" type="button">ارفع أغنية</button>
+          <input type="file" id="file-song" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.aac">
+        </label>
+      </div>
+      <div class="song-prog" id="song-prog"><div id="song-prog-bar"></div></div>
+      <p class="status-line" id="status-song">جاهز — التحليل على جهازك، الملف مش بيتبعت</p>
+      <div id="song-result" class="song-result hidden">
+        <div class="chips-row" id="song-chips"></div>
+        <div class="card-actions">
+          <button class="ghost" id="btn-song-play" type="button">اسمع الصوت المعزول</button>
+          <button class="ghost" id="btn-song-stop" type="button">وقف</button>
+        </div>
+        <div class="dials">
+          <div class="dial">
+            <div class="dial-label">ناعم؟</div>
+            <div class="dial-track"><div class="dial-fill warmth" id="song-dial-warmth" style="width:0%"></div></div>
+            <div class="dial-val" id="song-val-warmth">—</div>
+          </div>
+          <div class="dial">
+            <div class="dial-label">مليان؟</div>
+            <div class="dial-track"><div class="dial-fill richness" id="song-dial-richness" style="width:0%"></div></div>
+            <div class="dial-val" id="song-val-richness">—</div>
+          </div>
+          <div class="dial">
+            <div class="dial-label">لمّاع؟</div>
+            <div class="dial-track"><div class="dial-fill brightness" id="song-dial-brightness" style="width:0%"></div></div>
+            <div class="dial-val" id="song-val-brightness">—</div>
+          </div>
+        </div>
+        <div class="share-block">
+          <h3>متوسط توزيع الطبقات</h3>
+          <p class="share-lead">متوسط كل الإطارات المغنّاة بعد العزل · كل عمود = نصيب طبقة من مجموع ١٠٠٪ · H1 الأساس</p>
+          <div class="hist" id="song-hist"></div>
+        </div>
+        <div class="instrument-section" style="margin-top:10px">
+          <h3>أقرب آلة (تقريبي)</h3>
+          <div id="song-instrument">—</div>
+        </div>
+        <p class="caveat">عزل تقريبي في المتصفح (وسط الستيريو + طبقات توافقية) — مش فصل استوديو. أفضل مع أغاني ستيريو الصوت في النص.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const CFG = {
+      pitchMinHz: 50,
+      pitchMaxHz: 1200,
+      a4Hz: 440,
+      maxRecordMs: 5000,
+      minRecordMs: 1800,
+      frameSize: 2048,
+      hopSize: 512,
+      fftSize: 8192,
+      yinThreshold: 0.12,
+      minConfidence: 0.62,
+      stableCents: 70,
+      trimEdgePct: 0.12,
+      harmCount: 8,
+      harmWindowHz: 8,
+      harmWindowPct: 0.018,
+      interpCount: 13,
+      silenceRms: 0.0025,
+      minPeakRms: 0.004,
+      clipThresh: 0.98,
+    };
+
+    const STEP_META = [
+      { id: 'aa-low',  vowel: 'aa', pitch: 'low',  title: 'أقل آآآه',  lead: 'أقل نغمة براحة · سجّل ٢–٤ ثوانٍ أو ارفع ملف فيه النغمة الواطية' },
+      { id: 'aa-high', vowel: 'aa', pitch: 'high', title: 'أعلى آآآه', lead: 'أعلى نغمة · سجّل أو ارفع ملف أعلى بوضوح من الأولى' },
+    ];
+
+    const STEP_LABELS = ['أقل', 'أعلى', 'بصمة'];
+
+    const NOTE_NAMES_FLAT = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+    const NOTE_AR = {
+      'C':'دو','D♭':'ري♭','D':'ري','E♭':'مي♭','E':'مي','F':'فا',
+      'G♭':'صول♭','G':'صول','A♭':'لا♭','A':'لا','B♭':'سي♭','B':'سي'
+    };
+
+    const VOWEL_PROMPT = { aa: 'آآآه', ee: 'إيييي' };
+
+    const instrumentReferences = {"violin":{"id":"violin","nameEn":"Violin","nameAr":"كمان","emoji":"🎻","samples":[{"note":"A#3","frequency":233.082,"harmonics":[0.1565,1.0,0.6278,0.3753,0.081,0.2355,0.2765,0.1057]},{"note":"C4","frequency":261.626,"harmonics":[1.0,0.3165,0.3593,0.1299,0.2738,0.2733,0.1381,0.1236]},{"note":"D#4","frequency":311.127,"harmonics":[1.0,0.9901,0.4648,0.7112,0.497,0.1863,0.3959,0.1617]},{"note":"F#4","frequency":369.994,"harmonics":[1.0,0.4907,0.1458,0.5516,0.3893,0.1414,0.1478,0.1108]},{"note":"A4","frequency":440.0,"harmonics":[1.0,0.0708,0.2369,0.1889,0.5061,0.0438,0.1806,0.1388]},{"note":"B4","frequency":493.883,"harmonics":[0.9244,0.8432,0.6326,0.5396,1.0,0.3363,0.2122,0.2562]},{"note":"D5","frequency":587.33,"harmonics":[0.2688,0.2305,0.2977,1.0,0.1411,0.2182,0.2283,0.0521]},{"note":"F5","frequency":698.456,"harmonics":[1.0,0.6425,0.7246,0.2123,0.4635,0.1097,0.051,0.0924]},{"note":"G#5","frequency":830.609,"harmonics":[1.0,0.1702,0.851,0.5175,0.2033,0.039,0.0979,0.0925]},{"note":"A#5","frequency":932.328,"harmonics":[1.0,0.3839,0.4552,0.4986,0.0814,0.2023,0.0483,0.0713]},{"note":"C#6","frequency":1108.73,"harmonics":[0.0967,1.0,0.3895,0.0855,0.1668,0.0841,0.0427,0.029]},{"note":"E6","frequency":1318.51,"harmonics":[1.0,0.1326,0.4878,0.1609,0.1458,0.0445,0.0307,0.0]},{"note":"G6","frequency":1567.98,"harmonics":[1.0,0.6909,0.0715,0.0611,0.0281,0.0591,0.0,0.0]},{"note":"A6","frequency":1760.0,"harmonics":[1.0,0.5221,0.1018,0.0686,0.0286,0.0,0.0,0.0]},{"note":"C7","frequency":2093.0,"harmonics":[1.0,0.2711,0.1699,0.0792,0.0,0.0,0.0,0.0]}]},"viola":{"id":"viola","nameEn":"Viola","nameAr":"فيولا","emoji":"🎻","samples":[{"note":"D#3","frequency":155.563,"harmonics":[0.0511,0.5763,1.0,0.386,0.3591,0.0907,0.1457,0.2713]},{"note":"F3","frequency":174.614,"harmonics":[0.1205,1.0,0.9759,0.5955,0.3798,0.3708,0.3609,0.4911]},{"note":"G#3","frequency":207.652,"harmonics":[0.3243,0.7088,0.3746,0.6685,0.4031,0.6092,1.0,0.8184]},{"note":"A#3","frequency":233.082,"harmonics":[1.0,0.8605,0.0991,0.0825,0.1471,0.3007,0.2612,0.2205]},{"note":"C#4","frequency":277.183,"harmonics":[0.72,0.5631,0.7006,0.4248,1.0,0.6397,0.4249,0.1834]},{"note":"D#4","frequency":311.127,"harmonics":[0.4002,0.2303,0.1302,0.338,0.1179,0.3175,1.0,0.0327]},{"note":"F#4","frequency":369.994,"harmonics":[0.9892,0.1726,0.174,1.0,0.224,0.4871,0.1408,0.0146]},{"note":"G#4","frequency":415.305,"harmonics":[0.7949,0.2359,1.0,0.5936,0.4651,0.2735,0.4026,0.0357]},{"note":"B4","frequency":493.883,"harmonics":[1.0,0.2185,0.8319,0.4274,0.1583,0.2332,0.0561,0.1828]},{"note":"C#5","frequency":554.365,"harmonics":[0.236,0.4663,1.0,0.5115,0.6153,0.1591,0.3454,0.1637]},{"note":"E5","frequency":659.255,"harmonics":[0.5667,1.0,0.7313,0.2958,0.1015,0.3408,0.1295,0.1284]},{"note":"F#5","frequency":739.989,"harmonics":[0.5525,1.0,0.806,0.3571,0.6055,0.2344,0.1599,0.1213]},{"note":"A5","frequency":880.0,"harmonics":[0.3925,0.7298,1.0,0.0389,0.3571,0.284,0.1935,0.1051]},{"note":"B5","frequency":987.767,"harmonics":[0.754,1.0,0.2054,0.5992,0.3382,0.3381,0.0358,0.0487]},{"note":"D6","frequency":1174.66,"harmonics":[1.0,0.4162,0.1586,0.0708,0.1588,0.0337,0.0216,0.0055]}]},"cello":{"id":"cello","nameEn":"Cello","nameAr":"تشيللو","emoji":"🎻","samples":[{"note":"D#2","frequency":77.782,"harmonics":[0.0881,1.0,0.337,0.257,0.3244,0.1402,0.0756,0.028]},{"note":"F#2","frequency":92.499,"harmonics":[1.0,0.1018,0.3376,0.4165,0.1846,0.0502,0.0535,0.0848]},{"note":"A2","frequency":110.0,"harmonics":[0.5322,1.0,0.1378,0.2001,0.1585,0.1327,0.0955,0.1327]},{"note":"B2","frequency":123.471,"harmonics":[0.7594,1.0,0.3696,0.4039,0.2929,0.2529,0.122,0.1592]},{"note":"D3","frequency":146.832,"harmonics":[1.0,0.9203,0.1568,0.2117,0.2882,0.2573,0.0353,0.1553]},{"note":"F3","frequency":174.614,"harmonics":[1.0,0.0138,0.0115,0.1731,0.1068,0.1252,0.0457,0.0668]},{"note":"G#3","frequency":207.652,"harmonics":[1.0,0.1039,0.0509,0.029,0.083,0.0079,0.0155,0.0253]},{"note":"B3","frequency":246.942,"harmonics":[1.0,0.717,0.3033,0.1957,0.1045,0.339,0.6307,0.3747]},{"note":"D4","frequency":293.665,"harmonics":[1.0,0.7915,0.183,0.0913,0.0763,0.9389,0.4217,0.0885]},{"note":"F4","frequency":349.228,"harmonics":[0.646,0.9168,0.7205,0.2711,1.0,0.3764,0.1832,0.1765]},{"note":"G#4","frequency":415.305,"harmonics":[1.0,0.2239,0.2399,0.5619,0.1586,0.1573,0.1153,0.0725]},{"note":"A#4","frequency":466.164,"harmonics":[1.0,0.466,0.4289,0.5733,0.2348,0.1823,0.0762,0.0899]},{"note":"C#5","frequency":554.365,"harmonics":[0.4914,0.7419,1.0,0.2209,0.2313,0.1939,0.0258,0.0434]},{"note":"E5","frequency":659.255,"harmonics":[1.0,0.2895,0.7061,0.2599,0.1825,0.0184,0.0154,0.0224]},{"note":"G5","frequency":783.991,"harmonics":[0.2886,1.0,0.3926,0.1942,0.0529,0.008,0.0108,0.0114]}]},"doubleBass":{"id":"doubleBass","nameEn":"Double Bass","nameAr":"كونترباص","emoji":"🎻","samples":[{"note":"G1","frequency":48.999,"harmonics":[0.0837,0.1527,0.3649,1.0,0.1475,0.2113,0.0483,0.0213]},{"note":"A#1","frequency":58.27,"harmonics":[0.3536,0.6331,1.0,0.7219,0.1111,0.1784,0.073,0.0245]},{"note":"C2","frequency":65.406,"harmonics":[0.468,0.2975,1.0,0.1837,0.3067,0.1028,0.0165,0.4564]},{"note":"D#2","frequency":77.782,"harmonics":[0.2243,0.1507,1.0,0.5058,0.323,0.0902,0.0838,0.0255]},{"note":"F2","frequency":87.307,"harmonics":[0.3249,1.0,0.082,0.5254,0.0808,0.293,0.0452,0.1018]},{"note":"G#2","frequency":103.826,"harmonics":[1.0,0.1279,0.1311,0.0474,0.1238,0.0162,0.0387,0.056]},{"note":"A#2","frequency":116.541,"harmonics":[1.0,0.8992,0.2492,0.0575,0.0697,0.1831,0.0496,0.0909]},{"note":"C#3","frequency":138.591,"harmonics":[1.0,0.5952,0.1219,0.0719,0.1458,0.1085,0.0308,0.0182]},{"note":"D#3","frequency":155.563,"harmonics":[1.0,0.6136,0.0785,0.0621,0.1589,0.1939,0.0221,0.1305]},{"note":"F#3","frequency":184.997,"harmonics":[0.7742,1.0,0.1116,0.3264,0.3742,0.0711,0.1254,0.1742]},{"note":"G#3","frequency":207.652,"harmonics":[1.0,0.1868,0.1687,0.1194,0.161,0.1176,0.1478,0.0667]},{"note":"B3","frequency":246.942,"harmonics":[0.5591,0.1184,0.5615,1.0,0.3628,0.4873,0.3195,0.3812]},{"note":"C#4","frequency":277.183,"harmonics":[1.0,0.2549,0.4272,0.1106,0.1272,0.1395,0.0945,0.063]}]},"flute":{"id":"flute","nameEn":"Flute","nameAr":"فلوت","emoji":"🪈","samples":[{"note":"C4","frequency":261.626,"harmonics":[0.3326,1.0,0.4799,0.2672,0.3817,0.1447,0.0983,0.1646]},{"note":"D4","frequency":293.665,"harmonics":[0.5639,1.0,0.1914,0.1787,0.3148,0.0072,0.0495,0.0222]},{"note":"F4","frequency":349.228,"harmonics":[1.0,0.8104,0.1208,0.1479,0.2328,0.0412,0.0189,0.0065]},{"note":"G4","frequency":391.995,"harmonics":[1.0,0.7544,0.1576,0.1967,0.1143,0.0763,0.0125,0.009]},{"note":"A#4","frequency":466.164,"harmonics":[1.0,0.6391,0.105,0.2352,0.0236,0.0215,0.0074,0.0103]},{"note":"C5","frequency":523.251,"harmonics":[1.0,0.4654,0.1119,0.133,0.0236,0.0088,0.0019,0.0059]},{"note":"D5","frequency":587.33,"harmonics":[1.0,0.1646,0.1197,0.0422,0.0138,0.0014,0.0038,0.0021]},{"note":"F5","frequency":698.456,"harmonics":[1.0,0.3182,0.0935,0.0133,0.0113,0.0036,0.003,0.0011]},{"note":"G5","frequency":783.991,"harmonics":[1.0,0.0767,0.0975,0.0071,0.0078,0.0007,0.0037,0.0011]},{"note":"A#5","frequency":932.328,"harmonics":[1.0,0.159,0.057,0.0117,0.0045,0.0013,0.0027,0.0024]},{"note":"C6","frequency":1046.5,"harmonics":[1.0,0.024,0.0337,0.0009,0.0046,0.0004,0.0043,0.0021]},{"note":"D6","frequency":1174.66,"harmonics":[1.0,0.1788,0.0259,0.0173,0.0049,0.0077,0.0063,0.0023]},{"note":"F6","frequency":1396.91,"harmonics":[1.0,0.0224,0.019,0.0068,0.0013,0.0052,0.0022,0.0]},{"note":"G6","frequency":1567.98,"harmonics":[1.0,0.0101,0.0172,0.0005,0.0084,0.0021,0.0,0.0]},{"note":"A#6","frequency":1864.66,"harmonics":[1.0,0.1003,0.0231,0.0181,0.0049,0.0,0.0,0.0]},{"note":"C7","frequency":2093.0,"harmonics":[1.0,0.0306,0.0424,0.0066,0.0,0.0,0.0,0.0]}]},"clarinet":{"id":"clarinet","nameEn":"Clarinet","nameAr":"كلارينيت","emoji":"🎷","samples":[{"note":"D3","frequency":146.832,"harmonics":[1.0,0.0663,0.7052,0.2338,0.7414,0.3874,0.2689,0.1732]},{"note":"E3","frequency":164.814,"harmonics":[1.0,0.0162,0.3557,0.0357,0.2797,0.0399,0.5359,0.1409]},{"note":"G3","frequency":195.998,"harmonics":[1.0,0.0097,0.3407,0.0245,0.1345,0.1836,0.2182,0.0655]},{"note":"A3","frequency":220.0,"harmonics":[1.0,0.0078,0.5186,0.038,0.3611,0.0881,0.3395,0.1929]},{"note":"C4","frequency":261.626,"harmonics":[1.0,0.0203,0.5369,0.0454,0.3904,0.1384,0.4961,0.0381]},{"note":"D4","frequency":293.665,"harmonics":[0.8225,0.0414,0.6739,0.1025,1.0,0.492,0.2543,0.2119]},{"note":"E4","frequency":329.628,"harmonics":[0.6999,0.0336,0.6444,0.2251,1.0,0.0358,0.294,0.1315]},{"note":"G4","frequency":391.995,"harmonics":[0.2324,0.0676,0.8374,1.0,0.3199,0.2087,0.2112,0.5267]},{"note":"A4","frequency":440.0,"harmonics":[1.0,0.4083,0.7694,0.1402,0.0432,0.0451,0.0678,0.0126]},{"note":"C5","frequency":523.251,"harmonics":[1.0,0.0717,0.1499,0.0273,0.079,0.1344,0.0452,0.0535]},{"note":"D5","frequency":587.33,"harmonics":[1.0,0.3367,0.3725,0.0528,0.1254,0.0794,0.035,0.0566]},{"note":"E5","frequency":659.255,"harmonics":[1.0,0.1743,0.5252,0.2581,0.3713,0.1207,0.0177,0.0321]},{"note":"G5","frequency":783.991,"harmonics":[1.0,0.3359,0.2631,0.4906,0.1175,0.0086,0.0155,0.0203]},{"note":"A5","frequency":880.0,"harmonics":[1.0,0.2831,0.2869,0.1436,0.0082,0.0102,0.0082,0.0028]},{"note":"C6","frequency":1046.5,"harmonics":[1.0,0.8963,0.1607,0.0438,0.007,0.0129,0.0064,0.0022]},{"note":"D6","frequency":1174.66,"harmonics":[1.0,0.6609,0.3898,0.1463,0.0195,0.0219,0.0095,0.0035]}]},"oboe":{"id":"oboe","nameEn":"Oboe","nameAr":"أوبوا","emoji":"🎷","samples":[{"note":"A#3","frequency":233.082,"harmonics":[0.1914,0.2467,0.5062,0.3619,1.0,0.3986,0.1606,0.0893]},{"note":"C4","frequency":261.626,"harmonics":[0.5455,0.1395,0.4986,0.9185,1.0,0.4672,0.0573,0.0823]},{"note":"D4","frequency":293.665,"harmonics":[0.5866,0.7479,0.5129,1.0,0.2798,0.1294,0.017,0.0332]},{"note":"E4","frequency":329.628,"harmonics":[0.445,0.757,0.5311,1.0,0.2733,0.0207,0.0211,0.0513]},{"note":"F#4","frequency":369.994,"harmonics":[0.7243,0.9707,1.0,0.8401,0.2179,0.1131,0.1025,0.0173]},{"note":"G#4","frequency":415.305,"harmonics":[0.3147,0.5573,1.0,0.8436,0.1381,0.2107,0.0459,0.0788]},{"note":"A#4","frequency":466.164,"harmonics":[0.517,1.0,0.2803,0.1895,0.0862,0.0592,0.2334,0.0969]},{"note":"C5","frequency":523.251,"harmonics":[0.3896,1.0,0.1712,0.4555,0.0783,0.4673,0.0262,0.0885]},{"note":"D#5","frequency":622.254,"harmonics":[0.4244,1.0,0.0425,0.0424,0.0872,0.0202,0.007,0.0141]},{"note":"F5","frequency":698.456,"harmonics":[0.4638,1.0,0.0404,0.064,0.0575,0.0072,0.0078,0.002]},{"note":"G5","frequency":783.991,"harmonics":[1.0,0.5727,0.1448,0.2487,0.1864,0.0004,0.0157,0.0022]},{"note":"A5","frequency":880.0,"harmonics":[1.0,0.8875,0.0972,0.0921,0.0529,0.0106,0.0101,0.001]},{"note":"B5","frequency":987.767,"harmonics":[1.0,0.2512,0.1561,0.048,0.046,0.0068,0.002,0.0016]},{"note":"C#6","frequency":1108.73,"harmonics":[1.0,0.1751,0.1272,0.0689,0.0203,0.012,0.0016,0.0027]},{"note":"D#6","frequency":1244.51,"harmonics":[1.0,0.1258,0.1895,0.0372,0.0169,0.0043,0.0013,0.0]},{"note":"F6","frequency":1396.91,"harmonics":[0.4327,0.6462,1.0,0.0809,0.0304,0.0087,0.0305,0.0]}]},"bassoon":{"id":"bassoon","nameEn":"Bassoon","nameAr":"باصون","emoji":"🎷","samples":[{"note":"A#1","frequency":58.27,"harmonics":[0.4579,0.5387,0.4478,0.4573,0.1698,0.5597,1.0,0.7675]},{"note":"C2","frequency":65.406,"harmonics":[0.4444,0.5354,0.5832,1.0,0.9307,0.7829,0.3903,0.2649]},{"note":"D2","frequency":73.416,"harmonics":[0.3677,0.4572,0.3841,0.9172,1.0,0.4063,0.5446,0.1741]},{"note":"E2","frequency":82.407,"harmonics":[0.2698,0.2833,0.4554,0.5628,0.7992,0.643,0.222,1.0]},{"note":"F#2","frequency":92.499,"harmonics":[0.2442,0.33,0.5087,0.8131,0.9007,1.0,0.3504,0.2065]},{"note":"G#2","frequency":103.826,"harmonics":[0.178,0.1931,0.3282,0.5583,1.0,0.2058,0.1516,0.1275]},{"note":"A#2","frequency":116.541,"harmonics":[0.1236,0.1627,0.4557,1.0,0.3015,0.0758,0.065,0.018]},{"note":"C3","frequency":130.813,"harmonics":[0.2985,0.516,1.0,0.7886,0.3304,0.0553,0.2279,0.2237]},{"note":"D#3","frequency":155.563,"harmonics":[0.1177,0.4663,1.0,0.3359,0.1057,0.034,0.0158,0.0645]},{"note":"F3","frequency":174.614,"harmonics":[0.2401,0.9831,1.0,0.3051,0.1731,0.2091,0.1448,0.1116]},{"note":"G3","frequency":195.998,"harmonics":[0.3315,1.0,0.5368,0.1448,0.0143,0.0117,0.0795,0.0377]},{"note":"A3","frequency":220.0,"harmonics":[0.1083,1.0,0.1962,0.0475,0.1247,0.0223,0.0121,0.0126]},{"note":"B3","frequency":246.942,"harmonics":[0.4108,1.0,0.1349,0.2204,0.1069,0.0113,0.0193,0.0088]},{"note":"C#4","frequency":277.183,"harmonics":[0.5245,1.0,0.1681,0.033,0.0617,0.0098,0.0016,0.0067]},{"note":"D#4","frequency":311.127,"harmonics":[1.0,0.4485,0.1182,0.5098,0.0501,0.045,0.0106,0.0097]},{"note":"F4","frequency":349.228,"harmonics":[0.3611,1.0,0.1181,0.0801,0.0446,0.0187,0.0037,0.0009]}]},"trumpet":{"id":"trumpet","nameEn":"Trumpet","nameAr":"ترومبيت","emoji":"🎺","samples":[{"note":"F#3","frequency":184.997,"harmonics":[0.2351,0.4066,0.2666,0.53,0.5778,1.0,0.4452,0.6803]},{"note":"G#3","frequency":207.652,"harmonics":[0.261,0.6229,0.438,0.4887,1.0,0.6892,0.9022,0.3513]},{"note":"A#3","frequency":233.082,"harmonics":[0.3507,0.5783,1.0,0.7028,0.8002,0.8745,0.5396,0.5134]},{"note":"C#4","frequency":277.183,"harmonics":[0.2959,0.399,0.482,1.0,0.9781,0.3537,0.4852,0.5767]},{"note":"D#4","frequency":311.127,"harmonics":[0.2759,0.3756,0.6313,0.792,1.0,0.5929,0.5386,0.428]},{"note":"F4","frequency":349.228,"harmonics":[0.781,1.0,0.9389,0.7897,0.4327,0.2493,0.1824,0.1591]},{"note":"G4","frequency":391.995,"harmonics":[0.6399,0.7116,1.0,0.682,0.3439,0.1634,0.1042,0.091]},{"note":"A4","frequency":440.0,"harmonics":[1.0,0.5959,0.564,0.9903,0.6412,0.5049,0.3265,0.1688]},{"note":"C5","frequency":523.251,"harmonics":[0.3538,0.9564,1.0,0.293,0.3943,0.1528,0.1078,0.0508]},{"note":"D5","frequency":587.33,"harmonics":[0.3862,1.0,0.6389,0.1905,0.3007,0.0989,0.0616,0.046]},{"note":"E5","frequency":659.255,"harmonics":[1.0,0.5755,0.6482,0.4555,0.3328,0.1284,0.0489,0.0331]},{"note":"F#5","frequency":739.989,"harmonics":[0.6381,1.0,0.5606,0.3057,0.132,0.0729,0.0369,0.0244]},{"note":"G#5","frequency":830.609,"harmonics":[0.8773,1.0,0.6933,0.4672,0.2548,0.0852,0.0774,0.0666]},{"note":"B5","frequency":987.767,"harmonics":[1.0,0.646,0.4821,0.183,0.046,0.0356,0.0233,0.0073]},{"note":"C#6","frequency":1108.73,"harmonics":[1.0,0.4127,0.2751,0.0719,0.0364,0.0256,0.0078,0.0043]},{"note":"D#6","frequency":1244.51,"harmonics":[1.0,0.2336,0.0559,0.0121,0.008,0.001,0.0005,0.0]}]},"trombone":{"id":"trombone","nameEn":"Trombone","nameAr":"ترومبون","emoji":"🎺","samples":[{"note":"E2","frequency":82.407,"harmonics":[0.1219,0.3075,0.4599,0.3136,0.6113,0.788,1.0,0.7915]},{"note":"F#2","frequency":92.499,"harmonics":[0.1715,0.4893,0.4709,0.4877,0.9911,0.9673,0.9476,1.0]},{"note":"A2","frequency":110.0,"harmonics":[0.228,0.4839,0.3968,0.8401,0.9673,0.9036,1.0,0.7057]},{"note":"B2","frequency":123.471,"harmonics":[0.2625,0.5973,0.5633,0.8398,0.7691,1.0,0.6574,0.5775]},{"note":"C#3","frequency":138.591,"harmonics":[0.3317,0.4454,0.7492,1.0,0.7435,0.8547,0.6431,0.5213]},{"note":"E3","frequency":164.814,"harmonics":[0.4798,0.4525,1.0,0.8792,0.8582,0.6876,0.5037,0.3462]},{"note":"F#3","frequency":184.997,"harmonics":[0.5779,0.5729,0.8535,1.0,0.6182,0.46,0.3921,0.2105]},{"note":"G#3","frequency":207.652,"harmonics":[0.6806,1.0,0.7606,0.8174,0.5739,0.3878,0.2395,0.1456]},{"note":"B3","frequency":246.942,"harmonics":[0.5482,1.0,0.9506,0.5141,0.4608,0.2312,0.1522,0.0948]},{"note":"C#4","frequency":277.183,"harmonics":[0.4762,0.9771,1.0,0.5346,0.2329,0.1045,0.0559,0.0384]},{"note":"D#4","frequency":311.127,"harmonics":[0.5568,1.0,0.7004,0.3919,0.1605,0.0698,0.0348,0.0161]},{"note":"F#4","frequency":369.994,"harmonics":[0.5066,1.0,0.5113,0.2022,0.0893,0.049,0.0265,0.0114]},{"note":"G#4","frequency":415.305,"harmonics":[0.9383,1.0,0.3952,0.1328,0.059,0.0268,0.008,0.0024]},{"note":"A#4","frequency":466.164,"harmonics":[1.0,0.7551,0.3104,0.1419,0.0605,0.0208,0.0108,0.0059]},{"note":"C#5","frequency":554.365,"harmonics":[1.0,0.5526,0.2617,0.112,0.0316,0.0095,0.0039,0.0015]},{"note":"D#5","frequency":622.254,"harmonics":[1.0,0.3281,0.1475,0.0614,0.0175,0.0068,0.0016,0.0004]}]},"horn":{"id":"horn","nameEn":"French Horn","nameAr":"هورن","emoji":"🎺","samples":[{"note":"D2","frequency":73.416,"harmonics":[0.0989,0.2066,0.3702,0.5998,0.9438,1.0,0.9739,0.841]},{"note":"E2","frequency":82.407,"harmonics":[0.0671,0.2085,0.4702,0.6652,0.9832,1.0,0.9156,0.8018]},{"note":"G2","frequency":97.999,"harmonics":[0.1137,0.3011,0.6012,0.8069,1.0,0.8978,0.8038,0.7109]},{"note":"A2","frequency":110.0,"harmonics":[0.1724,0.4927,0.8096,0.9819,1.0,0.8231,0.7417,0.6048]},{"note":"C3","frequency":130.813,"harmonics":[0.2277,0.6956,1.0,0.9788,0.8326,0.7203,0.5085,0.4546]},{"note":"D3","frequency":146.832,"harmonics":[0.3394,0.8398,1.0,0.8763,0.7756,0.5497,0.4344,0.2638]},{"note":"E3","frequency":164.814,"harmonics":[0.3259,0.7785,1.0,0.6371,0.4667,0.3416,0.2352,0.1161]},{"note":"G3","frequency":195.998,"harmonics":[0.3559,1.0,0.7937,0.482,0.3171,0.1981,0.1133,0.0706]},{"note":"A3","frequency":220.0,"harmonics":[0.3836,1.0,0.784,0.4678,0.2942,0.1448,0.1132,0.0564]},{"note":"C4","frequency":261.626,"harmonics":[0.6738,1.0,0.6654,0.3416,0.1584,0.0932,0.0331,0.0053]},{"note":"D4","frequency":293.665,"harmonics":[0.7268,1.0,0.5874,0.2686,0.1171,0.0524,0.0091,0.0036]},{"note":"E4","frequency":329.628,"harmonics":[1.0,0.9666,0.4393,0.1379,0.0643,0.0116,0.0034,0.0045]},{"note":"G4","frequency":391.995,"harmonics":[1.0,0.5663,0.1864,0.0551,0.0074,0.002,0.0021,0.0005]},{"note":"A4","frequency":440.0,"harmonics":[1.0,0.3703,0.0609,0.0114,0.0022,0.0028,0.0018,0.0023]},{"note":"C5","frequency":523.251,"harmonics":[1.0,0.2207,0.0242,0.0046,0.0008,0.0003,0.0014,0.0008]},{"note":"D5","frequency":587.33,"harmonics":[1.0,0.1359,0.0199,0.0048,0.0008,0.001,0.0003,0.0003]}]},"tuba":{"id":"tuba","nameEn":"Tuba","nameAr":"توبا","emoji":"🎺","samples":[{"note":"C2","frequency":65.406,"harmonics":[0.402,1.0,0.4187,0.8979,0.926,0.352,0.3575,0.0919]},{"note":"D2","frequency":73.416,"harmonics":[0.3147,0.9112,1.0,0.6515,0.3513,0.3067,0.2303,0.0611]},{"note":"F2","frequency":87.307,"harmonics":[0.5547,0.533,1.0,0.5253,0.2533,0.1259,0.0417,0.0745]},{"note":"G2","frequency":97.999,"harmonics":[1.0,0.5963,0.971,0.7197,0.3989,0.0873,0.0872,0.0869]},{"note":"A2","frequency":110.0,"harmonics":[0.36,1.0,0.895,0.3438,0.1642,0.076,0.1195,0.0541]},{"note":"B2","frequency":123.471,"harmonics":[0.5534,1.0,0.565,0.3893,0.0385,0.1411,0.0546,0.1148]},{"note":"C#3","frequency":138.591,"harmonics":[1.0,0.6482,0.879,0.368,0.3074,0.0792,0.1176,0.0554]},{"note":"D#3","frequency":155.563,"harmonics":[1.0,0.8258,0.7543,0.0411,0.1587,0.1049,0.0039,0.0175]},{"note":"F3","frequency":174.614,"harmonics":[0.792,1.0,0.3617,0.1976,0.0729,0.0264,0.0489,0.0215]},{"note":"G3","frequency":195.998,"harmonics":[0.5567,1.0,0.1665,0.2008,0.0752,0.0356,0.0114,0.0072]},{"note":"A3","frequency":220.0,"harmonics":[1.0,0.4347,0.1016,0.0919,0.0167,0.0098,0.0087,0.0032]},{"note":"B3","frequency":246.942,"harmonics":[1.0,0.2991,0.0816,0.0358,0.0005,0.0015,0.0006,0.0005]},{"note":"C#4","frequency":277.183,"harmonics":[1.0,0.39,0.1533,0.026,0.0219,0.0039,0.0005,0.0004]},{"note":"D#4","frequency":311.127,"harmonics":[1.0,0.0178,0.0757,0.0068,0.0087,0.0012,0.0005,0.0006]},{"note":"F4","frequency":349.228,"harmonics":[1.0,0.1033,0.011,0.0036,0.0008,0.0002,0.0004,0.0003]},{"note":"G4","frequency":391.995,"harmonics":[1.0,0.0583,0.0092,0.0022,0.0006,0.0006,0.0009,0.0002]}]},"englishHorn":{"id":"englishHorn","nameEn":"English Horn","nameAr":"كور أنجليه","emoji":"🎷","samples":[{"note":"E3","frequency":164.814,"harmonics":[0.1648,0.226,0.5864,0.7598,1.0,0.5532,0.1245,0.0687]},{"note":"F#3","frequency":184.997,"harmonics":[0.2266,0.168,0.2429,0.283,1.0,0.3114,0.0113,0.0326]},{"note":"G#3","frequency":207.652,"harmonics":[0.3308,0.4579,0.6118,1.0,0.898,0.1239,0.0382,0.0176]},{"note":"A#3","frequency":233.082,"harmonics":[0.2926,0.7107,0.4422,1.0,0.0674,0.1248,0.0359,0.1793]},{"note":"C4","frequency":261.626,"harmonics":[0.5119,0.3774,0.8729,1.0,0.4826,0.1912,0.1058,0.018]},{"note":"D4","frequency":293.665,"harmonics":[0.5396,0.1344,0.3843,1.0,0.2157,0.1707,0.1034,0.1032]},{"note":"E4","frequency":329.628,"harmonics":[0.6095,0.4352,1.0,0.8375,0.3406,0.0799,0.1356,0.0513]},{"note":"F#4","frequency":369.994,"harmonics":[0.3259,1.0,0.5537,0.1531,0.0517,0.0051,0.0349,0.0345]},{"note":"G4","frequency":391.995,"harmonics":[0.556,1.0,0.1309,0.0219,0.0429,0.0297,0.0073,0.0089]},{"note":"A4","frequency":440.0,"harmonics":[0.3649,1.0,0.1841,0.0285,0.011,0.0164,0.0162,0.0142]},{"note":"B4","frequency":493.883,"harmonics":[0.5344,1.0,0.0411,0.0255,0.152,0.0548,0.0445,0.0371]},{"note":"C#5","frequency":554.365,"harmonics":[0.2734,1.0,0.4376,0.0634,0.0516,0.0202,0.03,0.0068]},{"note":"D#5","frequency":622.254,"harmonics":[0.5288,1.0,0.0565,0.0503,0.019,0.0676,0.0052,0.0036]},{"note":"F5","frequency":698.456,"harmonics":[1.0,0.6477,0.4573,0.0465,0.1613,0.1446,0.0271,0.0302]},{"note":"G5","frequency":783.991,"harmonics":[1.0,0.2482,0.0571,0.0386,0.0223,0.0367,0.0102,0.0061]},{"note":"A5","frequency":880.0,"harmonics":[1.0,0.0203,0.0266,0.015,0.0033,0.0013,0.0006,0.001]}]},"nay":{"id":"nay","nameEn":"Nay","nameAr":"ناي","emoji":"🪈","samples":[{"note":"C4","frequency":260.947,"harmonics":[0.0544,0.6926,1.0,0.1498,0.1207,0.1026,0.1684,0.1674]},{"note":"D#4","frequency":310.563,"harmonics":[1.0,0.655,0.055,0.2687,0.1023,0.139,0.3398,0.0326]},{"note":"F4","frequency":352.8,"harmonics":[0.746,1.0,0.1625,0.1787,0.1459,0.0983,0.1441,0.0527]},{"note":"A4","frequency":432.353,"harmonics":[1.0,0.1247,0.4959,0.0317,0.0141,0.0068,0.0067,0.0043]},{"note":"C5","frequency":525.0,"harmonics":[1.0,0.0502,0.0453,0.1198,0.0631,0.0266,0.0125,0.0219]},{"note":"D#5","frequency":621.127,"harmonics":[1.0,0.2729,0.0868,0.1249,0.0209,0.031,0.0387,0.0269]},{"note":"F5","frequency":711.29,"harmonics":[1.0,0.1936,0.4381,0.1287,0.0137,0.076,0.0234,0.0394]}]},"oud":{"id":"oud","nameEn":"Oud","nameAr":"عود","emoji":"🎸","samples":[{"note":"D#3","frequency":158.633,"harmonics":[1.0,0.1535,0.1219,0.0286,0.0757,0.0206,0.0365,0.026]},{"note":"A#3","frequency":233.333,"harmonics":[1.0,0.1757,0.4,0.1628,0.3542,0.1664,0.0456,0.0267]},{"note":"C#4","frequency":277.358,"harmonics":[0.8784,0.5728,0.1233,1.0,0.486,0.1109,0.2278,0.0542]},{"note":"E4","frequency":337.936,"harmonics":[0.9408,1.0,0.3807,0.0777,0.0798,0.0226,0.0352,0.022]},{"note":"F#4","frequency":364.463,"harmonics":[0.4751,1.0,0.7644,0.1809,0.3156,0.2013,0.1312,0.0855]}]},"qanun":{"id":"qanun","nameEn":"Qanun","nameAr":"قانون","emoji":"🎹","samples":[{"note":"E3","frequency":164.552,"harmonics":[1.0,0.7633,0.3078,0.7256,0.4549,0.1853,0.0474,0.0618]},{"note":"B3","frequency":249.153,"harmonics":[0.2137,1.0,0.7629,0.4413,0.6201,0.306,0.2912,0.5623]},{"note":"D4","frequency":294.0,"harmonics":[0.4058,0.9231,1.0,0.8615,0.9706,0.2863,0.6861,0.1885]},{"note":"E4","frequency":329.104,"harmonics":[1.0,0.1507,0.0609,0.1235,0.1266,0.1154,0.0166,0.0287]},{"note":"F#4","frequency":367.5,"harmonics":[0.6908,0.3545,1.0,0.0599,0.7797,0.1803,0.079,0.0198]},{"note":"A4","frequency":441.0,"harmonics":[0.2493,0.1569,1.0,0.042,0.1812,0.2652,0.0969,0.0285]},{"note":"B4","frequency":501.136,"harmonics":[0.4891,0.4646,1.0,0.4528,0.1442,0.5344,0.0433,0.0602]},{"note":"D5","frequency":588.0,"harmonics":[1.0,0.8669,0.6646,0.116,0.0635,0.0915,0.0333,0.0546]}]}};
+
+    const SONG = {
+      maxSec: 60,
+      targetRate: 22050,
+      hpHz: 90,
+      stftN: 1024,
+      stftHop: 512,
+      hpssK: 11,
+      yinFrame: 2048,
+      yinHop: 2048,
+      fftN: 4096,
+      pitchMin: 70,
+      pitchMax: 900,
+      minConf: 0.5,
+      minVoiced: 10,
+      silenceRms: 0.003,
+    };
+
+    const state = {
+      takes: { 'aa-low': null, 'aa-high': null },
+      stepIndex: 0,
+      recording: null,
+      radarMode: 'aa-range',
+      shareMode: 'avg',
+      reportCache: null,
+      songGen: 0,
+      songVocals: null,
+      songPlay: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      progressSteps: $('progress-steps'),
+      cardRec: $('card-rec'),
+      stepTitle: $('step-title'),
+      stepLead: $('step-lead'),
+      statusRec: $('status-rec'),
+      vizRec: $('viz-rec'),
+      canvasRec: $('canvas-rec'),
+      btnRec: $('btn-rec'),
+      btnStop: $('btn-stop'),
+      btnUpload: $('btn-upload'),
+      uploadWrap: $('upload-wrap'),
+      orSep: $('or-sep'),
+      btnRedoStep: $('btn-redo-step'),
+      previewRec: $('preview-rec'),
+      results: $('results'),
+      reportHeadline: $('report-headline'),
+      proseReport: $('prose-report'),
+      piano: $('piano'),
+      pianoMeta: $('piano-meta'),
+      harmHist: $('harm-hist'),
+      chipsRow: $('chips-row'),
+      dialWarmth: $('dial-warmth'),
+      dialRichness: $('dial-richness'),
+      dialBrightness: $('dial-brightness'),
+      valWarmth: $('val-warmth'),
+      valRichness: $('val-richness'),
+      valBrightness: $('val-brightness'),
+      pitchCompare: null,
+      shareToggles: $('share-toggles'),
+      radarToggles: $('radar-toggles'),
+      radar: $('radar'),
+      instrumentBox: $('instrument-box'),
+      resultNotes: $('result-notes'),
+      tops: $('tops'),
+      harmDetails: $('harm-details'),
+      btnShare: $('btn-share'),
+      btnReset: $('btn-reset'),
+      fileRec: $('file-rec'),
+      btnSongUpload: $('btn-song-upload'),
+      songUploadWrap: $('song-upload-wrap'),
+      fileSong: $('file-song'),
+      songProg: $('song-prog'),
+      songProgBar: $('song-prog-bar'),
+      statusSong: $('status-song'),
+      songResult: $('song-result'),
+      songChips: $('song-chips'),
+      btnSongPlay: $('btn-song-play'),
+      btnSongStop: $('btn-song-stop'),
+      songHist: $('song-hist'),
+      songInstrument: $('song-instrument'),
+      songDialWarmth: $('song-dial-warmth'),
+      songDialRichness: $('song-dial-richness'),
+      songDialBrightness: $('song-dial-brightness'),
+      songValWarmth: $('song-val-warmth'),
+      songValRichness: $('song-val-richness'),
+      songValBrightness: $('song-val-brightness'),
+    };
+
+    function setCaptureBusy(recording) {
+      els.btnRec.classList.toggle('hidden', recording);
+      els.btnStop.classList.toggle('hidden', !recording);
+      els.orSep.classList.toggle('hidden', recording);
+      els.uploadWrap.classList.toggle('hidden', recording);
+      els.uploadWrap.classList.toggle('busy', recording);
+    }
+
+    function currentStep() { return STEP_META[state.stepIndex] || null; }
+    function allComplete() { return STEP_META.every(s => state.takes[s.id]); }
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+
+    function stddev(arr) {
+      if (arr.length < 2) return 0;
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      return Math.sqrt(arr.reduce((s, v) => s + (v - mean) ** 2, 0) / arr.length);
+    }
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function mean(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
+
+    function hann(N) {
+      const w = new Float32Array(N);
+      for (let i = 0; i < N; i++) w[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+      return w;
+    }
+
+    function hzToNote(hz) {
+      const midi = 69 + 12 * Math.log2(hz / CFG.a4Hz);
+      const nearest = Math.round(midi);
+      const nearestHz = CFG.a4Hz * Math.pow(2, (nearest - 69) / 12);
+      const cents = 1200 * Math.log2(hz / nearestHz);
+      const pc = ((nearest % 12) + 12) % 12;
+      const octave = Math.floor(nearest / 12) - 1;
+      const name = NOTE_NAMES_FLAT[pc];
+      return {
+        midi: nearest, name, nameAr: NOTE_AR[name] || name,
+        label: `${name}${octave}`, labelAr: `${NOTE_AR[name] || name}${octave}`,
+        octave, hz: nearestHz, cents,
+      };
+    }
+
+    function semitoneDistance(hzA, hzB) { return 12 * Math.log2(hzB / hzA); }
+
+    function vowelPrompt(vowel) { return VOWEL_PROMPT[vowel] || 'النغمة'; }
+
+    function yinPitch(frame, sampleRate, minHz, maxHz) {
+      const N = frame.length;
+      const pitchMin = minHz || CFG.pitchMinHz;
+      const pitchMax = maxHz || CFG.pitchMaxHz;
+      const tauMax = Math.min(Math.floor(sampleRate / pitchMin), N - 2);
+      const tauMin = Math.max(2, Math.floor(sampleRate / pitchMax));
+      if (tauMax <= tauMin) return { f0: 0, confidence: 0 };
+
+      const yinBuffer = new Float32Array(tauMax + 1);
+      for (let tau = 1; tau <= tauMax; tau++) {
+        let sum = 0;
+        for (let i = 0; i < N - tau; i++) {
+          const d = frame[i] - frame[i + tau];
+          sum += d * d;
+        }
+        yinBuffer[tau] = sum;
+      }
+
+      yinBuffer[0] = 1;
+      let runningSum = 0;
+      for (let tau = 1; tau <= tauMax; tau++) {
+        runningSum += yinBuffer[tau];
+        yinBuffer[tau] = runningSum === 0 ? 1 : yinBuffer[tau] * tau / runningSum;
+      }
+
+      let tauEstimate = -1;
+      for (let tau = tauMin; tau < tauMax; tau++) {
+        if (yinBuffer[tau] < CFG.yinThreshold) {
+          while (tau + 1 < tauMax && yinBuffer[tau + 1] < yinBuffer[tau]) tau++;
+          tauEstimate = tau;
+          break;
+        }
+      }
+      if (tauEstimate < 0) {
+        let minVal = Infinity;
+        for (let tau = tauMin; tau <= tauMax; tau++) {
+          if (yinBuffer[tau] < minVal) { minVal = yinBuffer[tau]; tauEstimate = tau; }
+        }
+        if (minVal > 0.35) return { f0: 0, confidence: 0 };
+      }
+
+      const x0 = tauEstimate < 1 ? tauEstimate : tauEstimate - 1;
+      const x2 = tauEstimate + 1 < yinBuffer.length ? tauEstimate + 1 : tauEstimate;
+      let betterTau;
+      if (x0 === tauEstimate) betterTau = tauEstimate;
+      else if (x2 === tauEstimate) betterTau = tauEstimate;
+      else {
+        const s0 = yinBuffer[x0], s1 = yinBuffer[tauEstimate], s2 = yinBuffer[x2];
+        betterTau = tauEstimate + (s2 - s0) / (2 * (2 * s1 - s2 - s0));
+      }
+
+      const f0 = sampleRate / betterTau;
+      const confidence = 1 - yinBuffer[tauEstimate];
+      if (f0 < pitchMin || f0 > pitchMax) return { f0: 0, confidence: 0 };
+      return { f0, confidence };
+    }
+
+    function fftMagnitude(realIn) {
+      const n = realIn.length;
+      const re = new Float32Array(n);
+      const im = new Float32Array(n);
+      re.set(realIn);
+
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          const tr = re[i]; re[i] = re[j]; re[j] = tr;
+          const ti = im[i]; im[i] = im[j]; im[j] = ti;
+        }
+      }
+
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = (-2 * Math.PI) / len;
+        const wlenRe = Math.cos(ang), wlenIm = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let wr = 1, wi = 0;
+          for (let j = 0; j < len / 2; j++) {
+            const uRe = re[i + j], uIm = im[i + j];
+            const vRe = re[i + j + len / 2] * wr - im[i + j + len / 2] * wi;
+            const vIm = re[i + j + len / 2] * wi + im[i + j + len / 2] * wr;
+            re[i + j] = uRe + vRe; im[i + j] = uIm + vIm;
+            re[i + j + len / 2] = uRe - vRe; im[i + j + len / 2] = uIm - vIm;
+            const nwr = wr * wlenRe - wi * wlenIm;
+            wi = wr * wlenIm + wi * wlenRe;
+            wr = nwr;
+          }
+        }
+      }
+
+      const mag = new Float32Array(n / 2);
+      for (let i = 0; i < n / 2; i++) mag[i] = Math.hypot(re[i], im[i]);
+      return mag;
+    }
+
+    function parabolicPeak(mag, bin) {
+      const y0 = mag[bin - 1] || 0, y1 = mag[bin], y2 = mag[bin + 1] || 0;
+      const denom = (y0 - 2 * y1 + y2);
+      const delta = denom === 0 ? 0 : (0.5 * (y0 - y2) / denom);
+      return { bin: bin + delta, amp: y1 - 0.25 * (y0 - y2) * delta };
+    }
+
+    function extractFrameHarmonics(samples, f0, sampleRate, window, fftN) {
+      const N = fftN || CFG.fftSize;
+      const frame = new Float32Array(N);
+      const copy = Math.min(samples.length, N);
+      for (let i = 0; i < copy; i++) frame[i] = samples[i] * window[i];
+      const mag = fftMagnitude(frame);
+      const binHz = sampleRate / N;
+      const harms = new Float32Array(CFG.harmCount);
+
+      for (let h = 1; h <= CFG.harmCount; h++) {
+        const target = f0 * h;
+        if (target >= sampleRate / 2 - binHz) { harms[h - 1] = 0; continue; }
+        const halfWin = Math.max(CFG.harmWindowHz, target * CFG.harmWindowPct);
+        const lo = Math.max(1, Math.floor((target - halfWin) / binHz));
+        const hi = Math.min(mag.length - 2, Math.ceil((target + halfWin) / binHz));
+        let bestBin = lo, bestVal = -1;
+        for (let b = lo; b <= hi; b++) {
+          if (mag[b] > bestVal) { bestVal = mag[b]; bestBin = b; }
+        }
+        harms[h - 1] = Math.max(0, parabolicPeak(mag, bestBin).amp);
+      }
+
+      const maxH = Math.max(...harms, 1e-12);
+      for (let i = 0; i < CFG.harmCount; i++) harms[i] /= maxH;
+      return harms;
+    }
+
+    function analyzeVoiceNote(audioBuffer, vowel) {
+      const prompt = vowelPrompt(vowel);
+      const sampleRate = audioBuffer.sampleRate;
+      const channel = audioBuffer.getChannelData(0);
+      const n = channel.length;
+      const duration = n / sampleRate;
+
+      let clipCount = 0;
+      for (let i = 0; i < n; i++) if (Math.abs(channel[i]) >= CFG.clipThresh) clipCount++;
+      const clipPct = clipCount / n;
+
+      const pitches = [];
+      for (let i = 0; i + CFG.frameSize < n; i += CFG.hopSize) {
+        const frame = channel.subarray(i, i + CFG.frameSize);
+        let rms = 0;
+        for (let j = 0; j < frame.length; j++) rms += frame[j] ** 2;
+        rms = Math.sqrt(rms / frame.length);
+        if (rms < CFG.silenceRms) {
+          pitches.push({ i, f0: 0, confidence: 0, rms, voiced: false });
+          continue;
+        }
+        const { f0, confidence } = yinPitch(frame, sampleRate);
+        pitches.push({ i, f0, confidence, rms, voiced: confidence >= CFG.minConfidence && f0 > 0 });
+      }
+
+      const startIdx = Math.floor(pitches.length * CFG.trimEdgePct);
+      const endIdx = Math.ceil(pitches.length * (1 - CFG.trimEdgePct));
+      const mid = pitches.slice(startIdx, endIdx);
+
+      let bestRun = [], cur = [];
+      const flush = () => { if (cur.length > bestRun.length) bestRun = cur; cur = []; };
+
+      for (const p of mid) {
+        if (!p.voiced) { flush(); continue; }
+        if (!cur.length) { cur = [p]; continue; }
+        const cents = Math.abs(1200 * Math.log2(p.f0 / cur[0].f0));
+        if (cents <= CFG.stableCents) cur.push(p);
+        else { flush(); cur = [p]; }
+      }
+      flush();
+
+      if (duration < CFG.minRecordMs / 1000) return { ok: false, reason: 'قصير — حوالي ٣ ثوانٍ' };
+      if (clipPct > 0.01) return { ok: false, reason: 'التسجيل فيه تشويش قوي — ابعد شوية عن المايك' };
+
+      // Mid-window peak RMS (whole-file average is too harsh for soft low notes)
+      const mid0 = Math.floor(n * 0.18);
+      const mid1 = Math.floor(n * 0.82);
+      const envHop = Math.max(64, Math.floor(sampleRate * 0.02));
+      let peakRms = 0;
+      for (let i = mid0; i + envHop < mid1; i += envHop) {
+        let s = 0;
+        for (let j = 0; j < envHop; j++) s += channel[i + j] ** 2;
+        const r = Math.sqrt(s / envHop);
+        if (r > peakRms) peakRms = r;
+      }
+
+      // If we already have a stable voiced run, don't reject for "too quiet"
+      if (bestRun.length < 8) {
+        if (peakRms < CFG.minPeakRms) {
+          return { ok: false, reason: 'الصوت واطي — قرب من المايك أو ارفع شوية' };
+        }
+        return { ok: false, reason: `حاول تثبت ${prompt} أكتر شوية` };
+      }
+
+      const f0s = bestRun.map(p => p.f0);
+      const medianF0 = median(f0s);
+      const pitchStdCents = stddev(f0s.map(f => 1200 * Math.log2(f / medianF0)));
+      if (pitchStdCents > CFG.stableCents) return { ok: false, reason: `ثبت ${prompt} شوية أكتر — النغمة بتتغير كتير` };
+
+      const win = hann(CFG.fftSize);
+      const frameHarms = [];
+      for (const p of bestRun) {
+        let start = p.i + Math.floor((CFG.frameSize - CFG.fftSize) / 2);
+        if (start < 0) start = 0;
+        if (start + CFG.fftSize > n) start = Math.max(0, n - CFG.fftSize);
+        const slice = channel.subarray(start, start + CFG.fftSize);
+        if (slice.length < CFG.fftSize) continue;
+        frameHarms.push(extractFrameHarmonics(slice, medianF0, sampleRate, win));
+      }
+
+      if (frameHarms.length < 4) return { ok: false, reason: 'مقدرناش نقرأ التوافقيات — جرب في مكان هادي' };
+
+      const aggregated = new Float32Array(CFG.harmCount);
+      for (let i = 0; i < CFG.harmCount; i++) aggregated[i] = median(frameHarms.map(h => h[i]));
+      const maxH = Math.max(...aggregated, 1e-12);
+      for (let i = 0; i < CFG.harmCount; i++) aggregated[i] /= maxH;
+
+      const note = hzToNote(medianF0);
+      const top = [...aggregated].map((v, i) => ({ h: i + 1, v })).sort((a, b) => b.v - a.v);
+
+      return {
+        ok: true, f0: medianF0, note,
+        harmonics: Array.from(aggregated),
+        top3: top.slice(0, 3),
+        metrics: {
+          duration, acceptedFrames: bestRun.length, pitchStdCents,
+          globalRms: peakRms, clipPct,
+          regionStartSec: bestRun[0].i / sampleRate,
+          regionEndSec: (bestRun[bestRun.length - 1].i + CFG.frameSize) / sampleRate,
+          meanConfidence: bestRun.reduce((s, p) => s + p.confidence, 0) / bestRun.length,
+        },
+      };
+    }
+
+    /* ── Timbre metrics ── */
+    // Calibration from instrument corpus (SHARC + Arabic CC) so dials use a
+    // human-readable 0–100 relative to typical voices/instruments — not raw H%.
+    // Anchors ≈ p10→p90 of instrument samples; brightness hi is lower so brass ~35–40 reads high.
+    const TIMBRE_CAL = {
+      warmth: { lo: 18, hi: 100 },
+      richness: { lo: 10, hi: 78 },
+      brightness: { lo: 1, hi: 48 },
+    };
+
+    function calibrateScore(raw, cal) {
+      const span = Math.max(1e-6, cal.hi - cal.lo);
+      return clamp(((raw - cal.lo) / span) * 100, 0, 100);
+    }
+
+    function computeTimbre(harmonics) {
+      const h = harmonics;
+      const lowBand = mean([h[0], h[1] || 0]);
+      const highBand = mean(h.slice(4));
+      const warmthRaw = clamp((lowBand / (highBand + 0.08)) / 4, 0, 1) * 100;
+      const richnessRaw = clamp(mean(h.slice(1, 4)) * 100, 0, 100);
+      const brightnessRaw = clamp(mean(h.slice(4)) * 100, 0, 100);
+      return {
+        warmth: calibrateScore(warmthRaw, TIMBRE_CAL.warmth),
+        richness: calibrateScore(richnessRaw, TIMBRE_CAL.richness),
+        brightness: calibrateScore(brightnessRaw, TIMBRE_CAL.brightness),
+        raw: { warmth: warmthRaw, richness: richnessRaw, brightness: brightnessRaw },
+      };
+    }
+
+    function avgHarmonics(takeList) {
+      const valid = takeList.filter(Boolean);
+      if (!valid.length) return new Array(8).fill(0);
+      const out = new Array(8).fill(0);
+      for (const t of valid) for (let i = 0; i < 8; i++) out[i] += t.harmonics[i];
+      return out.map(v => v / valid.length);
+    }
+
+    function yieldToUI() {
+      return new Promise(r => setTimeout(r, 0));
+    }
+
+    function fftRadix2(re, im, inverse) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          const tr = re[i]; re[i] = re[j]; re[j] = tr;
+          const ti = im[i]; im[i] = im[j]; im[j] = ti;
+        }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = ((inverse ? 2 : -2) * Math.PI) / len;
+        const wlenRe = Math.cos(ang), wlenIm = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let wr = 1, wi = 0;
+          for (let j = 0; j < len / 2; j++) {
+            const uRe = re[i + j], uIm = im[i + j];
+            const vRe = re[i + j + len / 2] * wr - im[i + j + len / 2] * wi;
+            const vIm = re[i + j + len / 2] * wi + im[i + j + len / 2] * wr;
+            re[i + j] = uRe + vRe; im[i + j] = uIm + vIm;
+            re[i + j + len / 2] = uRe - vRe; im[i + j + len / 2] = uIm - vIm;
+            const nwr = wr * wlenRe - wi * wlenIm;
+            wi = wr * wlenIm + wi * wlenRe;
+            wr = nwr;
+          }
+        }
+      }
+      if (inverse) {
+        for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+      }
+    }
+
+    function medianSmall(buf, n) {
+      for (let i = 1; i < n; i++) {
+        const v = buf[i];
+        let j = i - 1;
+        while (j >= 0 && buf[j] > v) { buf[j + 1] = buf[j]; j--; }
+        buf[j + 1] = v;
+      }
+      return n & 1 ? buf[n >> 1] : 0.5 * (buf[(n >> 1) - 1] + buf[n >> 1]);
+    }
+
+    function stereoMid(audioBuffer) {
+      const n = audioBuffer.length;
+      const out = new Float32Array(n);
+      const ch0 = audioBuffer.getChannelData(0);
+      if (audioBuffer.numberOfChannels === 1) {
+        out.set(ch0);
+        return { samples: out, stereo: false };
+      }
+      const ch1 = audioBuffer.getChannelData(1);
+      for (let i = 0; i < n; i++) out[i] = 0.5 * (ch0[i] + ch1[i]);
+      return { samples: out, stereo: true };
+    }
+
+    function highpass1p(x, sr, hz) {
+      const rc = 1 / (2 * Math.PI * hz);
+      const dt = 1 / sr;
+      const a = rc / (rc + dt);
+      const y = new Float32Array(x.length);
+      let prevX = x[0] || 0, prevY = 0;
+      for (let i = 0; i < x.length; i++) {
+        const xi = x[i];
+        const yi = a * (prevY + xi - prevX);
+        y[i] = yi;
+        prevX = xi;
+        prevY = yi;
+      }
+      return y;
+    }
+
+    function loudestWindow(samples, sr, maxSec) {
+      const maxN = Math.floor(maxSec * sr);
+      if (samples.length <= maxN) return samples;
+      const hop = Math.max(1, Math.floor(sr * 0.5));
+      let bestI = 0, bestE = -1;
+      for (let i = 0; i + maxN <= samples.length; i += hop) {
+        let e = 0;
+        const end = i + maxN;
+        for (let j = i; j < end; j += 16) e += samples[j] * samples[j];
+        if (e > bestE) { bestE = e; bestI = i; }
+      }
+      return samples.subarray(bestI, bestI + maxN);
+    }
+
+    async function resampleMono(samples, fromRate, toRate) {
+      if (Math.abs(fromRate - toRate) < 1) return { samples, sampleRate: fromRate };
+      const duration = samples.length / fromRate;
+      const frames = Math.max(1, Math.ceil(duration * toRate));
+      const off = new OfflineAudioContext(1, frames, toRate);
+      const tmp = off.createBuffer(1, samples.length, fromRate);
+      tmp.getChannelData(0).set(samples);
+      const src = off.createBufferSource();
+      src.buffer = tmp;
+      src.connect(off.destination);
+      src.start();
+      const rendered = await off.startRendering();
+      return { samples: rendered.getChannelData(0).slice(0), sampleRate: toRate };
+    }
+
+    async function isolateVocalsHpss(samples, sampleRate, onProgress) {
+      const N = SONG.stftN, hop = SONG.stftHop, k = SONG.hpssK;
+      const win = hann(N);
+      const nFrames = Math.floor((samples.length - N) / hop) + 1;
+      if (nFrames < 8) return samples;
+      const nBins = N / 2 + 1;
+      const reArr = new Array(nFrames);
+      const imArr = new Array(nFrames);
+      const mag = new Array(nFrames);
+      const bufRe = new Float32Array(N);
+      const bufIm = new Float32Array(N);
+
+      for (let f = 0; f < nFrames; f++) {
+        bufRe.fill(0); bufIm.fill(0);
+        const off = f * hop;
+        for (let i = 0; i < N; i++) bufRe[i] = samples[off + i] * win[i];
+        fftRadix2(bufRe, bufIm, false);
+        const re = new Float32Array(nBins);
+        const im = new Float32Array(nBins);
+        const m = new Float32Array(nBins);
+        for (let b = 0; b < nBins; b++) {
+          re[b] = bufRe[b];
+          im[b] = bufIm[b];
+          m[b] = Math.hypot(bufRe[b], bufIm[b]);
+        }
+        reArr[f] = re; imArr[f] = im; mag[f] = m;
+        if ((f & 31) === 0) {
+          if (onProgress) onProgress(0.32 + 0.18 * (f / nFrames));
+          await yieldToUI();
+        }
+      }
+
+      const half = (k - 1) >> 1;
+      const tmp = new Float32Array(k);
+      const harm = new Array(nFrames);
+      for (let f = 0; f < nFrames; f++) harm[f] = new Float32Array(nBins);
+      for (let b = 0; b < nBins; b++) {
+        for (let f = 0; f < nFrames; f++) {
+          const lo = Math.max(0, f - half);
+          const hi = Math.min(nFrames - 1, f + half);
+          let n = 0;
+          for (let t = lo; t <= hi; t++) tmp[n++] = mag[t][b];
+          harm[f][b] = medianSmall(tmp, n);
+        }
+        if ((b & 63) === 0) await yieldToUI();
+      }
+      if (onProgress) onProgress(0.58);
+      await yieldToUI();
+
+      const perc = new Array(nFrames);
+      for (let f = 0; f < nFrames; f++) {
+        perc[f] = new Float32Array(nBins);
+        for (let b = 0; b < nBins; b++) {
+          const lo = Math.max(0, b - half);
+          const hi = Math.min(nBins - 1, b + half);
+          let n = 0;
+          for (let t = lo; t <= hi; t++) tmp[n++] = mag[f][t];
+          perc[f][b] = medianSmall(tmp, n);
+        }
+      }
+      if (onProgress) onProgress(0.64);
+      await yieldToUI();
+
+      for (let f = 0; f < nFrames; f++) {
+        for (let b = 0; b < nBins; b++) {
+          const h2 = harm[f][b] * harm[f][b];
+          const p2 = perc[f][b] * perc[f][b];
+          const mask = h2 / (h2 + p2 + 1e-12);
+          reArr[f][b] *= mask;
+          imArr[f][b] *= mask;
+        }
+      }
+
+      const outLen = (nFrames - 1) * hop + N;
+      const acc = new Float32Array(outLen);
+      const wsum = new Float32Array(outLen);
+      for (let f = 0; f < nFrames; f++) {
+        bufRe.fill(0); bufIm.fill(0);
+        for (let b = 0; b < nBins; b++) {
+          bufRe[b] = reArr[f][b];
+          bufIm[b] = imArr[f][b];
+        }
+        for (let b = 1; b < nBins - 1; b++) {
+          bufRe[N - b] = reArr[f][b];
+          bufIm[N - b] = -imArr[f][b];
+        }
+        fftRadix2(bufRe, bufIm, true);
+        const off = f * hop;
+        for (let i = 0; i < N; i++) {
+          acc[off + i] += bufRe[i] * win[i];
+          wsum[off + i] += win[i] * win[i];
+        }
+        if ((f & 31) === 0) {
+          if (onProgress) onProgress(0.64 + 0.08 * (f / nFrames));
+          await yieldToUI();
+        }
+      }
+      for (let i = 0; i < outLen; i++) if (wsum[i] > 1e-8) acc[i] /= wsum[i];
+      return acc;
+    }
+
+    function peakNormalize(samples, peak = 0.9) {
+      let p = 0;
+      for (let i = 0; i < samples.length; i++) p = Math.max(p, Math.abs(samples[i]));
+      if (p < 1e-6) return { samples, peak: p };
+      const g = peak / p;
+      const out = new Float32Array(samples.length);
+      for (let i = 0; i < samples.length; i++) out[i] = samples[i] * g;
+      return { samples: out, peak: p };
+    }
+
+    function samplesToAudioBuffer(samples, sampleRate) {
+      let buf;
+      try {
+        buf = new AudioBuffer({ length: samples.length, numberOfChannels: 1, sampleRate });
+      } catch (e) {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        buf = ctx.createBuffer(1, samples.length, sampleRate);
+        ctx.close();
+      }
+      buf.getChannelData(0).set(samples);
+      return buf;
+    }
+
+    async function isolateSongVocals(audioBuffer, onProgress) {
+      const mid = stereoMid(audioBuffer);
+      let samples = loudestWindow(mid.samples, audioBuffer.sampleRate, SONG.maxSec);
+      if (onProgress) onProgress(0.18);
+      await yieldToUI();
+      const resampled = await resampleMono(samples, audioBuffer.sampleRate, SONG.targetRate);
+      samples = highpass1p(resampled.samples, resampled.sampleRate, SONG.hpHz);
+      if (onProgress) onProgress(0.28);
+      await yieldToUI();
+      samples = await isolateVocalsHpss(samples, resampled.sampleRate, onProgress);
+      samples = highpass1p(samples, resampled.sampleRate, SONG.hpHz);
+      const norm = peakNormalize(samples);
+      return {
+        samples: norm.samples,
+        sampleRate: resampled.sampleRate,
+        stereo: mid.stereo,
+        rawPeak: norm.peak,
+        origDuration: audioBuffer.duration,
+      };
+    }
+
+    async function analyzeSongHarmonics(samples, sampleRate, onProgress) {
+      const n = samples.length;
+      const frameN = SONG.yinFrame;
+      const hop = SONG.yinHop;
+      const fftN = SONG.fftN;
+      const win = hann(fftN);
+      const frameHarms = [];
+      const f0s = [];
+      let scanned = 0;
+      const total = Math.max(1, Math.floor((n - frameN) / hop));
+
+      for (let i = 0; i + frameN < n; i += hop) {
+        const frame = samples.subarray(i, i + frameN);
+        let rms = 0;
+        for (let j = 0; j < frame.length; j++) rms += frame[j] ** 2;
+        rms = Math.sqrt(rms / frame.length);
+        scanned++;
+        if (rms >= SONG.silenceRms) {
+          const { f0, confidence } = yinPitch(frame, sampleRate, SONG.pitchMin, SONG.pitchMax);
+          if (confidence >= SONG.minConf && f0 > 0) {
+            let start = i + Math.floor((frameN - fftN) / 2);
+            if (start < 0) start = 0;
+            if (start + fftN > n) start = Math.max(0, n - fftN);
+            const slice = samples.subarray(start, start + fftN);
+            if (slice.length >= fftN) {
+              frameHarms.push(extractFrameHarmonics(slice, f0, sampleRate, win, fftN));
+              f0s.push(f0);
+            }
+          }
+        }
+        if ((scanned & 7) === 0) {
+          if (onProgress) onProgress(0.74 + 0.22 * (scanned / total));
+          await yieldToUI();
+        }
+      }
+
+      if (frameHarms.length < SONG.minVoiced) {
+        return { ok: false, reason: 'مقدرناش نلاقي غناء واضح كفاية — جرّب مقطع فيه صوت أوضح أو أغنية ستيريو' };
+      }
+
+      const aggregated = new Float32Array(CFG.harmCount);
+      for (let i = 0; i < CFG.harmCount; i++) aggregated[i] = median(frameHarms.map(h => h[i]));
+      const maxH = Math.max(...aggregated, 1e-12);
+      for (let i = 0; i < CFG.harmCount; i++) aggregated[i] /= maxH;
+
+      const medianF0 = median(f0s);
+      const minF0 = Math.min(...f0s);
+      const maxF0 = Math.max(...f0s);
+      return {
+        ok: true,
+        harmonics: Array.from(aggregated),
+        f0: medianF0,
+        note: hzToNote(medianF0),
+        minNote: hzToNote(minF0),
+        maxNote: hzToNote(maxF0),
+        voicedFrames: frameHarms.length,
+        duration: n / sampleRate,
+        rangeSemis: semitoneDistance(minF0, maxF0),
+      };
+    }
+
+    function levelWord(v) {
+      if (v >= 70) return 'واضح جدًا';
+      if (v >= 50) return 'واضح';
+      if (v >= 30) return 'متوسط';
+      return 'خفيف';
+    }
+
+    function buildProse(timbre, totalRange, low, high) {
+      const n = Math.round(timbre.warmth);
+      const m = Math.round(timbre.richness);
+      const s = Math.round(timbre.brightness);
+      const octs = totalRange / 12;
+      const lines = [];
+      lines.push(`نعومة صوتك <strong>${levelWord(n)}</strong> (${n}٪ مقارنة بالمعتاد) — يعني الأساس ${n >= 50 ? 'بياخد مساحة أكتر من الطبقات العالية' : 'مش مسيطر أوي، والصوت أفتح شوية'}.`);
+      lines.push(`الامتلاء <strong>${levelWord(m)}</strong> (${m}٪ مقارنة بالمعتاد) — ${m >= 50 ? 'فيه طبقات وسط بتدي جسم وحضور' : 'الطبقات الوسط أخف، الصوت أبسط/أرفع شوية'}.`);
+      lines.push(`اللمعان <strong>${levelWord(s)}</strong> (${s}٪ مقارنة بالمعتاد) — ${s >= 50 ? 'الطبقات العالية باينة وفيها بريق' : 'البريق خفيف، الصوت أدفأ وأقل حدّة من فوق'}.`);
+      lines.push(`غنّيت من <strong>${low.note.label}</strong> لـ <strong>${high.note.label}</strong> — حوالي <strong>${octs.toFixed(2)}</strong> أوكتاف (${totalRange.toFixed(1)} نصف تون).`);
+      return lines;
+    }
+
+    function buildReport() {
+      const low = state.takes['aa-low'];
+      const high = state.takes['aa-high'];
+      const all = [low, high];
+      const avgAll = avgHarmonics(all);
+      const timbre = computeTimbre(avgAll);
+      const totalRange = semitoneDistance(low.f0, high.f0);
+      const avgStab = mean(all.map(t => t.metrics.pitchStdCents));
+      const stabilityLabel = avgStab < 25 ? 'ثبات ممتاز' : avgStab < 45 ? 'ثبات جيد' : 'ثبات متوسط';
+
+      const warmthWord = timbre.warmth > 60 ? 'ناعم' : timbre.warmth > 35 ? 'متوازن' : 'حاد شوية';
+      const rangeWord = totalRange > 10 ? 'مدى واسع' : totalRange > 5 ? 'مدى متوسط' : 'مدى مريح';
+      const headline = `صوت ${warmthWord} ب${rangeWord}`;
+      const prose = buildProse(timbre, totalRange, low, high);
+
+      const lowPitchT = computeTimbre(low.harmonics);
+      const highPitchT = computeTimbre(high.harmonics);
+
+      return {
+        headline, prose, timbre, lowPitchT, highPitchT, low, high,
+        totalRange, stabilityLabel, octaves: totalRange / 12,
+        noteSpan: `${low.note.label} → ${high.note.label}`,
+      };
+    }
+
+    function notePillHTML(analysis, stepId) {
+      const meta = STEP_META.find(s => s.id === stepId);
+      const cents = analysis.note.cents;
+      const centsStr = Math.abs(cents) < 5 ? 'مضبوطة' : (cents > 0 ? `+${cents.toFixed(0)}¢` : `${cents.toFixed(0)}¢`);
+      const cls = [meta?.pitch === 'high' ? 'high' : '', meta?.vowel === 'ee' ? 'ee' : ''].filter(Boolean).join(' ');
+      return `<div class="note-pill ${cls}">
+        <span class="note-name">${analysis.note.label}</span>
+        <span class="note-hz">${analysis.f0.toFixed(1)} Hz</span>
+        <span class="note-cents">${centsStr}</span>
+      </div>`;
+    }
+
+    function harmBarsHTML(harms, cls) {
+      return harms.map((v, i) => `
+        <div class="harm-row">
+          <span>H${i + 1}</span>
+          <div class="harm-bar ${cls}"><span style="width:${(v * 100).toFixed(1)}%"></span></div>
+          <span>${v.toFixed(2)}</span>
+        </div>`).join('');
+    }
+
+    function renderProgress() {
+      els.progressSteps.innerHTML = STEP_LABELS.map((label, i) => {
+        let cls = '';
+        if (i < 2) {
+          if (state.takes[STEP_META[i].id]) cls = 'done';
+          else if (i === state.stepIndex) cls = 'active';
+        } else if (allComplete()) cls = 'done active';
+        return `<div class="step ${cls}" data-idx="${i}">
+          <div class="step-num">${['١','٢','٣'][i]}</div>
+          <div class="step-title">${label}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateStepUI() {
+      renderProgress();
+      if (allComplete()) {
+        els.cardRec.classList.add('hidden');
+        return;
+      }
+      const step = currentStep();
+      if (!step) return;
+      els.cardRec.classList.remove('hidden');
+      els.stepTitle.textContent = step.title;
+      els.stepLead.textContent = step.lead;
+      els.vizRec.classList.toggle('vowel-ee', step.vowel === 'ee');
+      const existing = state.takes[step.id];
+      if (existing) {
+        els.statusRec.textContent = `${existing.note.label} · ${existing.f0.toFixed(1)} Hz`;
+        els.statusRec.className = 'status-line ok';
+        els.previewRec.classList.remove('hidden');
+        els.previewRec.innerHTML = notePillHTML(existing, step.id);
+        els.btnRedoStep.classList.remove('hidden');
+      } else {
+        els.statusRec.textContent = 'جاهز';
+        els.statusRec.className = 'status-line';
+        els.previewRec.classList.add('hidden');
+        els.btnRedoStep.classList.add('hidden');
+      }
+    }
+
+    async function startRecording() {
+      if (state.recording) return;
+      const step = currentStep();
+      if (!step) return;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+        });
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        source.connect(analyser);
+
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+          : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
+        const mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+        const chunks = [];
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+
+        const canvas = els.canvasRec;
+        const startedAt = Date.now();
+        let raf = 0;
+        const timeData = new Uint8Array(analyser.fftSize);
+        const isEe = step.vowel === 'ee';
+
+        const drawLive = () => {
+          analyser.getByteTimeDomainData(timeData);
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width, h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+          let sum = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const v = (timeData[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / timeData.length);
+          const r = 40 + rms * 70;
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+          ctx.strokeStyle = isEe ? 'rgba(167,139,250,0.7)' : 'rgba(232,200,114,0.7)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(246,236,215,0.55)';
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < timeData.length; i++) {
+            const x = (i / timeData.length) * w;
+            const y = h / 2 + ((timeData[i] - 128) / 128) * (h * 0.28);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          raf = requestAnimationFrame(drawLive);
+        };
+
+        mediaRecorder.onstop = async () => {
+          cancelAnimationFrame(raf);
+          els.vizRec.classList.remove('recording');
+          stream.getTracks().forEach(t => t.stop());
+          try { await audioCtx.close(); } catch (_) {}
+          const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          await processBlob(blob, step);
+          state.recording = null;
+        };
+
+        state.recording = { stepId: step.id, mediaRecorder, chunks, stream, audioCtx, raf, startedAt };
+        mediaRecorder.start();
+        els.vizRec.classList.add('recording');
+        setCaptureBusy(true);
+        els.statusRec.textContent = 'بتسجّل…';
+        els.statusRec.className = 'status-line';
+        drawLive();
+
+        setTimeout(() => { if (state.recording) stopRecording(); }, CFG.maxRecordMs);
+      } catch (err) {
+        console.error(err);
+        els.statusRec.textContent = 'محتاجين إذن المايك — أو ارفع ملف';
+        els.statusRec.className = 'status-line error';
+      }
+    }
+
+    function stopRecording() {
+      const rec = state.recording;
+      if (!rec) return;
+      try { if (rec.mediaRecorder.state !== 'inactive') rec.mediaRecorder.stop(); } catch (_) {}
+      setCaptureBusy(false);
+    }
+
+    async function processBlob(blob, step) {
+      els.statusRec.textContent = 'تحليل…';
+      els.statusRec.className = 'status-line';
+      try {
+        const arrayBuf = await blob.arrayBuffer();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
+        await ctx.close();
+        await new Promise(r => setTimeout(r, 20));
+        handleAnalysis(analyzeVoiceNote(audioBuffer, step.vowel), step);
+      } catch (err) {
+        console.error(err);
+        els.statusRec.textContent = 'فشل التحليل — جرّب WAV/MP3 قصير أو سجّل من المايك';
+        els.statusRec.className = 'status-line error';
+      }
+    }
+
+    function handleAnalysis(analysis, step) {
+      if (!analysis.ok) {
+        els.statusRec.textContent = analysis.reason;
+        els.statusRec.className = 'status-line error';
+        return;
+      }
+
+      if (step.pitch === 'high') {
+        const lowId = step.vowel + '-low';
+        const lowTake = state.takes[lowId];
+        if (lowTake) {
+          const semis = semitoneDistance(lowTake.f0, analysis.f0);
+          if (semis < 1.5) {
+            els.statusRec.textContent = 'خلّيها أعلى من الواطية (نص تون على الأقل).';
+            els.statusRec.className = 'status-line error';
+            return;
+          }
+          if (semis < 0) {
+            els.statusRec.textContent = 'لازم تكون أعلى من الواطية.';
+            els.statusRec.className = 'status-line error';
+            return;
+          }
+        }
+      }
+
+      state.takes[step.id] = analysis;
+      els.statusRec.textContent = `${analysis.note.label} · ${analysis.f0.toFixed(1)} Hz`;
+      els.statusRec.className = 'status-line ok';
+      els.previewRec.classList.remove('hidden');
+      els.previewRec.innerHTML = notePillHTML(analysis, step.id);
+      els.btnRedoStep.classList.remove('hidden');
+
+      if (state.stepIndex < STEP_META.length - 1) {
+        state.stepIndex++;
+        updateStepUI();
+        els.cardRec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      els.cardRec.classList.add('hidden');
+      els.results.classList.remove('hidden');
+      renderResults();
+      els.results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      renderProgress();
+    }
+
+    function renderResults() {
+      const report = buildReport();
+      state.reportCache = report;
+
+      els.reportHeadline.textContent = report.headline;
+      els.chipsRow.innerHTML = `
+        <span class="chip gold">مدى ${report.totalRange.toFixed(1)} نصف تون</span>
+        <span class="chip teal">${report.noteSpan}</span>
+        <span class="chip violet">${report.stabilityLabel}</span>`;
+
+      els.dialWarmth.style.width = report.timbre.warmth.toFixed(0) + '%';
+      els.dialRichness.style.width = report.timbre.richness.toFixed(0) + '%';
+      els.dialBrightness.style.width = report.timbre.brightness.toFixed(0) + '%';
+      els.valWarmth.textContent = Math.round(report.timbre.warmth) + '%';
+      els.valRichness.textContent = Math.round(report.timbre.richness) + '%';
+      els.valBrightness.textContent = Math.round(report.timbre.brightness) + '%';
+
+      els.proseReport.innerHTML = report.prose.map(line => `<p>${line}</p>`).join('');
+      renderPiano(report.low, report.high, report);
+      renderInstrumentUI();
+
+      renderHarmShare();
+      renderRadar();
+      renderDetails();
+    }
+
+    function renderPiano(low, high, report) {
+      const loMidi = low.note.midi;
+      const hiMidi = high.note.midi;
+      const start = Math.floor(Math.min(loMidi, hiMidi) / 12) * 12; // C of lowest octave
+      const end = Math.ceil((Math.max(loMidi, hiMidi) + 1) / 12) * 12; // exclusive C above
+      const whitePcs = [0, 2, 4, 5, 7, 9, 11];
+      const blackMap = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 }; // pc -> white index before
+
+      const whites = [];
+      for (let m = start; m < end; m++) {
+        const pc = ((m % 12) + 12) % 12;
+        if (!whitePcs.includes(pc)) continue;
+        whites.push(m);
+      }
+
+      const clsFor = (midi) => {
+        const isLo = midi === loMidi;
+        const isHi = midi === hiMidi;
+        if (isLo && isHi) return 'on-both';
+        if (isLo) return 'on-low';
+        if (isHi) return 'on-high';
+        return '';
+      };
+
+      let whiteHtml = '';
+      whites.forEach((m) => {
+        whiteHtml += `<div class="piano-white ${clsFor(m)}" data-midi="${m}"></div>`;
+      });
+
+      // black keys positioned over white gaps
+      let blackHtml = '';
+      const nWhite = whites.length || 1;
+      whites.forEach((m, wi) => {
+        const pc = ((m % 12) + 12) % 12;
+        // black key after this white if next semitone is black
+        const next = m + 1;
+        const nextPc = ((next % 12) + 12) % 12;
+        if (![1, 3, 6, 8, 10].includes(nextPc)) return;
+        if (next >= end) return;
+        const leftPct = ((wi + 1) / nWhite) * 100;
+        blackHtml += `<div class="piano-black ${clsFor(next)}" style="left:${leftPct}%"></div>`;
+      });
+
+      els.piano.innerHTML = `<div class="piano-whites">${whiteHtml}</div><div class="piano-blacks">${blackHtml}</div>`;
+      const oLo = low.note.octave;
+      const oHi = high.note.octave;
+      const octTxt = oLo === oHi
+        ? `الاتنين في أوكتاف <strong>${oLo}</strong>`
+        : `من أوكتاف <strong>${oLo}</strong> لأوكتاف <strong>${oHi}</strong>`;
+      els.pianoMeta.innerHTML = `${low.note.label} → ${high.note.label} · ${octTxt} · ${report.octaves.toFixed(2)} أوكتاف`;
+    }
+
+    const HARM_COLORS = [
+      '#e0bf5c', '#12c9d4', '#a78bfa', '#fb7185',
+      '#fbbf24', '#34d399', '#60a5fa', '#f472b6',
+    ];
+
+    function toPercentShare(harms) {
+      const sum = harms.reduce((a, b) => a + Math.max(0, b), 0) || 1;
+      const raw = harms.map(v => (Math.max(0, v) / sum) * 100);
+      // Snap tiny rounding so total = 100
+      const s = raw.reduce((a, b) => a + b, 0);
+      if (Math.abs(s - 100) > 0.01 && raw.length) raw[0] += 100 - s;
+      return raw;
+    }
+
+    function harmsForShareMode(mode) {
+      const tk = state.takes;
+      if (mode === 'low') return avgHarmonics([tk['aa-low']]);
+      if (mode === 'high') return avgHarmonics([tk['aa-high']]);
+      return avgHarmonics([tk['aa-low'], tk['aa-high']]);
+    }
+
+    function renderHarmShare() {
+      const pcts = toPercentShare(harmsForShareMode(state.shareMode));
+      const maxP = Math.max(...pcts, 1);
+      els.harmHist.innerHTML = pcts.map((p, i) => {
+        const h = Math.max(4, (p / maxP) * 100);
+        return `<div class="hist-col">
+          <span class="hist-pct">${p.toFixed(0)}%</span>
+          <div class="hist-bar" style="height:${h}%"></div>
+          <span class="hist-label">H${i + 1}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function histColumnsHTML(harms) {
+      const pcts = toPercentShare(harms);
+      const maxP = Math.max(...pcts, 1);
+      return pcts.map((p, i) => {
+        const h = Math.max(4, (p / maxP) * 100);
+        return `<div class="hist-col">
+          <span class="hist-pct">${p.toFixed(0)}%</span>
+          <div class="hist-bar" style="height:${h}%"></div>
+          <span class="hist-label">H${i + 1}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderDetails() {
+      els.resultNotes.innerHTML = STEP_META.map(s =>
+        state.takes[s.id] ? notePillHTML(state.takes[s.id], s.id) : ''
+      ).join('');
+
+      els.tops.innerHTML = STEP_META.map(s => {
+        const t = state.takes[s.id];
+        if (!t) return '';
+        const color = s.vowel === 'ee' ? 'var(--violet)' : (s.pitch === 'high' ? 'var(--teal)' : 'var(--gold)');
+        return `<div class="box" style="padding:8px;border-radius:12px;background:rgba(0,0,0,0.22);border:1px solid rgba(232,200,114,0.15);margin-bottom:6px">
+          <strong style="color:${color};display:block;margin-bottom:4px;font-size:0.78rem">${s.title}</strong>
+          <ul style="margin:0;padding:0;list-style:none;font-size:0.75rem;color:#d9cba8">
+            ${t.top3.map(x => `<li>H${x.h} = ${x.v.toFixed(2)}</li>`).join('')}
+          </ul>
+        </div>`;
+      }).join('');
+
+      els.harmDetails.innerHTML = STEP_META.map(s => {
+        const t = state.takes[s.id];
+        if (!t) return '';
+        const cls = s.vowel === 'ee' ? 'ee' : (s.pitch === 'high' ? 'high' : '');
+        return `<div>
+          <strong style="color:${s.vowel === 'ee' ? 'var(--violet)' : s.pitch === 'high' ? 'var(--teal)' : 'var(--gold)'}">${s.title} · ${t.note.label}</strong>
+          ${harmBarsHTML(t.harmonics, cls)}
+        </div>`;
+      }).join('');
+    }
+
+    /* ── Radar ── */
+    function smoothPath(ctx, points, closed) {
+      if (points.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 0; i < points.length; i++) {
+        const p0 = points[(i - 1 + points.length) % points.length];
+        const p1 = points[i];
+        const p2 = points[(i + 1) % points.length];
+        const p3 = points[(i + 2) % points.length];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+        if (!closed && i === points.length - 2) break;
+      }
+      if (closed) ctx.closePath();
+    }
+
+    function polarPoint(cx, cy, angle, radius) {
+      return { x: cx + radius * Math.sin(angle), y: cy - radius * Math.cos(angle) };
+    }
+
+    function getRadarPair() {
+      return {
+        a: state.takes['aa-low'].harmonics, b: state.takes['aa-high'].harmonics,
+        labelA: 'أقل', labelB: 'أعلى', colorA: '#e0bf5c', colorB: '#12c9d4',
+      };
+    }
+
+    function renderRadar() {
+      const pair = getRadarPair();
+      const canvas = els.radar;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const cx = W / 2, cy = H / 2;
+      const maxR = Math.min(W, H) * 0.38;
+      ctx.clearRect(0, 0, W, H);
+
+      const n = CFG.harmCount;
+      const angles = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2);
+
+      const grd = ctx.createRadialGradient(cx, cy, maxR * 0.1, cx, cy, maxR * 1.15);
+      grd.addColorStop(0, 'rgba(232,200,114,0.08)');
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let g = 1; g <= 4; g++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, (maxR * g) / 4, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(232,200,114,0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.font = '600 18px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) {
+        const p = polarPoint(cx, cy, angles[i], maxR);
+        const tip = polarPoint(cx, cy, angles[i], maxR * 1.12);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = 'rgba(232,200,114,0.18)';
+        ctx.stroke();
+        ctx.fillStyle = '#b8a888';
+        ctx.fillText(`H${i + 1}`, tip.x, tip.y);
+      }
+
+      const toPoints = (harms) =>
+        harms.map((v, i) => polarPoint(cx, cy, angles[i], maxR * clamp(v, 0, 1)));
+
+      if (pair.overlay) {
+        [pair.a, pair.b].forEach((harms, idx) => {
+          const pts = toPoints(harms);
+          smoothPath(ctx, pts, true);
+          ctx.strokeStyle = idx === 0 ? pair.colorA : pair.colorB;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = idx === 0 ? 'rgba(232,200,114,0.1)' : 'rgba(167,139,250,0.1)';
+          ctx.fill();
+        });
+      } else {
+        const count = CFG.interpCount;
+        for (let k = 0; k < count; k++) {
+          const t = k / (count - 1);
+          const interp = pair.a.map((v, i) => (1 - t) * v + t * pair.b[i]);
+          const pts = toPoints(interp);
+          const isEnd = k === 0 || k === count - 1;
+          smoothPath(ctx, pts, true);
+          if (isEnd) {
+            ctx.strokeStyle = k === 0 ? pair.colorA : pair.colorB;
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+            ctx.fillStyle = k === 0 ? pair.colorA + '22' : pair.colorB + '22';
+            ctx.fill();
+          } else {
+            const alpha = 0.12 + 0.35 * (1 - Math.abs(t - 0.5) * 1.2);
+            ctx.strokeStyle = `rgba(246,236,215,${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.font = '600 16px Cairo, sans-serif';
+      ctx.fillStyle = pair.colorA;
+      ctx.fillText(pair.labelA, cx - 55, H - 28);
+      ctx.fillStyle = pair.colorB;
+      ctx.fillText(pair.labelB, cx + 55, H - 28);
+    }
+
+    /* ── Instruments ── */
+    function weightedCosine(a, b, weights) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < a.length; i++) {
+        const w = weights[i] ?? 1;
+        const av = a[i] * w, bv = b[i] * w;
+        dot += av * bv; na += av * av; nb += bv * bv;
+      }
+      if (na < 1e-12 || nb < 1e-12) return 0;
+      return dot / (Math.sqrt(na) * Math.sqrt(nb));
+    }
+
+    const DEFAULT_WEIGHTS = [1, 1, 0.95, 0.9, 0.8, 0.7, 0.6, 0.5];
+
+    function findClosestInstrumentSamples(f0, samples, maxSemitones = 5) {
+      return samples
+        .map(s => ({ sample: s, dist: Math.abs(semitoneDistance(f0, s.frequency)) }))
+        .filter(x => x.dist <= maxSemitones)
+        .sort((a, b) => a.dist - b.dist);
+    }
+
+    function calculateInstrumentSimilarity(voiceNote, instrumentSamples) {
+      const near = findClosestInstrumentSamples(voiceNote.f0, instrumentSamples);
+      if (!near.length) return null;
+      return {
+        similarity: weightedCosine(voiceNote.harmonics, near[0].sample.harmonics, DEFAULT_WEIGHTS),
+        sample: near[0].sample,
+        pitchDistance: near[0].dist,
+      };
+    }
+
+    function findClosestInstrument(lowNote, highNote, refs) {
+      const results = [];
+      for (const id of Object.keys(refs)) {
+        const inst = refs[id];
+        const samples = Array.isArray(inst) ? inst : (inst.samples || []);
+        if (!samples.length) continue;
+        const lowSim = calculateInstrumentSimilarity(lowNote, samples);
+        const highSim = calculateInstrumentSimilarity(highNote, samples);
+        if (!lowSim || !highSim) continue;
+        results.push({
+          id, nameEn: inst.nameEn || id, nameAr: inst.nameAr || id,
+          emoji: inst.emoji || '🎵',
+          combined: (lowSim.similarity + highSim.similarity) / 2,
+        });
+      }
+      return results.sort((a, b) => b.combined - a.combined);
+    }
+
+    function renderInstrumentUI() {
+      const low = state.takes['aa-low'];
+      const high = state.takes['aa-high'];
+      if (!low || !high) {
+        els.instrumentBox.textContent = 'سجّل الأقل والأعلى للمقارنة';
+        return;
+      }
+      const ranked = findClosestInstrument(low, high, instrumentReferences);
+      if (!ranked.length) {
+        els.instrumentBox.textContent = 'مفيش عينات قريبة في المدى ده.';
+        return;
+      }
+      els.instrumentBox.innerHTML = ranked.slice(0, 3).map(r =>
+        `<div class="instrument-hit"><strong>${r.emoji} ${r.nameAr}</strong><span class="pct">${(r.combined * 100).toFixed(0)}%</span></div>`
+      ).join('');
+      state.topInstrument = ranked[0];
+    }
+
+    function findClosestInstrumentSong(analysis, refs) {
+      const voiceNote = { f0: analysis.f0, harmonics: analysis.harmonics };
+      const results = [];
+      for (const id of Object.keys(refs)) {
+        const inst = refs[id];
+        const samples = Array.isArray(inst) ? inst : (inst.samples || []);
+        if (!samples.length) continue;
+        let sim = calculateInstrumentSimilarity(voiceNote, samples);
+        if (!sim) {
+          const near = findClosestInstrumentSamples(voiceNote.f0, samples, 24);
+          if (!near.length) continue;
+          sim = {
+            similarity: weightedCosine(voiceNote.harmonics, near[0].sample.harmonics, DEFAULT_WEIGHTS),
+            sample: near[0].sample,
+            pitchDistance: near[0].dist,
+          };
+        }
+        results.push({
+          id, nameEn: inst.nameEn || id, nameAr: inst.nameAr || id,
+          emoji: inst.emoji || '🎵',
+          combined: sim.similarity,
+        });
+      }
+      return results.sort((a, b) => b.combined - a.combined);
+    }
+
+    function stopSongPlayback() {
+      if (state.songPlay) {
+        try { state.songPlay.src.stop(); } catch (e) {}
+        try { state.songPlay.ctx.close(); } catch (e) {}
+        state.songPlay = null;
+      }
+    }
+
+    function playSongVocals() {
+      if (!state.songVocals) return;
+      stopSongPlayback();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createBufferSource();
+      src.buffer = state.songVocals;
+      src.connect(ctx.destination);
+      src.onended = () => { if (state.songPlay && state.songPlay.src === src) state.songPlay = null; };
+      src.start();
+      state.songPlay = { ctx, src };
+    }
+
+    function setSongProgress(p) {
+      els.songProg.classList.add('on');
+      els.songProgBar.style.width = (clamp(p, 0, 1) * 100).toFixed(0) + '%';
+    }
+
+    function renderSongResult(analysis, isolated) {
+      const timbre = computeTimbre(analysis.harmonics);
+      els.songResult.classList.remove('hidden');
+      els.songChips.innerHTML = `
+        <span class="chip teal">${analysis.voicedFrames} مقطع مغنّى</span>
+        <span class="chip gold">${analysis.minNote.label} → ${analysis.maxNote.label}</span>
+        <span class="chip violet">وسيط ${analysis.note.label}</span>
+        ${isolated.stereo ? '<span class="chip teal">ستيريو · وسط</span>' : '<span class="chip gold">مونو</span>'}`;
+      els.songDialWarmth.style.width = timbre.warmth.toFixed(0) + '%';
+      els.songDialRichness.style.width = timbre.richness.toFixed(0) + '%';
+      els.songDialBrightness.style.width = timbre.brightness.toFixed(0) + '%';
+      els.songValWarmth.textContent = timbre.warmth.toFixed(0) + '%';
+      els.songValRichness.textContent = timbre.richness.toFixed(0) + '%';
+      els.songValBrightness.textContent = timbre.brightness.toFixed(0) + '%';
+      els.songHist.innerHTML = histColumnsHTML(analysis.harmonics);
+      const ranked = findClosestInstrumentSong(analysis, instrumentReferences);
+      els.songInstrument.innerHTML = ranked.length
+        ? ranked.slice(0, 3).map(r =>
+            `<div class="instrument-hit"><strong>${r.emoji} ${r.nameAr}</strong><span class="pct">${(r.combined * 100).toFixed(0)}%</span></div>`
+          ).join('')
+        : 'مفيش عينات قريبة في المدى ده.';
+    }
+
+    async function handleSongFile(file) {
+      if (!file) return;
+      const gen = ++state.songGen;
+      stopSongPlayback();
+      state.songVocals = null;
+      els.songResult.classList.add('hidden');
+      els.songUploadWrap.classList.add('busy');
+      els.statusSong.textContent = `تحميل ${file.name}…`;
+      els.statusSong.className = 'status-line';
+      setSongProgress(0.04);
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        if (gen !== state.songGen) return;
+        els.statusSong.textContent = 'فك الملف…';
+        setSongProgress(0.1);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
+        await ctx.close();
+        if (gen !== state.songGen) return;
+        if (audioBuffer.duration < 1.5) throw new Error('short');
+        els.statusSong.textContent = 'عزل الصوت…';
+        const isolated = await isolateSongVocals(audioBuffer, (p) => {
+          if (gen === state.songGen) setSongProgress(p);
+        });
+        if (gen !== state.songGen) return;
+        if (isolated.rawPeak < 1e-4) throw new Error('silent');
+        state.songVocals = samplesToAudioBuffer(isolated.samples, isolated.sampleRate);
+        els.statusSong.textContent = 'تحليل التوافقيات…';
+        const analysis = await analyzeSongHarmonics(isolated.samples, isolated.sampleRate, (p) => {
+          if (gen === state.songGen) setSongProgress(p);
+        });
+        if (gen !== state.songGen) return;
+        if (!analysis.ok) {
+          els.statusSong.textContent = analysis.reason;
+          els.statusSong.className = 'status-line error';
+          els.songProg.classList.remove('on');
+          return;
+        }
+        setSongProgress(1);
+        renderSongResult(analysis, isolated);
+        const used = isolated.origDuration > SONG.maxSec
+          ? ` · أخذنا أوضح ${SONG.maxSec} ث`
+          : '';
+        els.statusSong.textContent = `تم · ${analysis.voicedFrames} إطار مغنّى${used}`;
+        els.statusSong.className = 'status-line ok';
+        els.songResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setTimeout(() => { if (gen === state.songGen) els.songProg.classList.remove('on'); }, 700);
+      } catch (err) {
+        console.error(err);
+        if (gen !== state.songGen) return;
+        els.songProg.classList.remove('on');
+        const msg = err && err.message === 'short'
+          ? 'الملف قصير أوي — ارفع أغنية أو مقطع أطول'
+          : err && err.message === 'silent'
+            ? 'الصوت بعد العزل فاضي — جرّب ملف أوضح'
+            : 'فشل التحليل — جرّب WAV/MP3 أو ملف أقصر';
+        els.statusSong.textContent = msg;
+        els.statusSong.className = 'status-line error';
+      } finally {
+        if (gen === state.songGen) {
+          els.songUploadWrap.classList.remove('busy');
+          if (els.fileSong) els.fileSong.value = '';
+        }
+      }
+    }
+
+    /* ── Share ── */
+    async function createShareImage() {
+      const report = state.reportCache || buildReport();
+      const topInst = state.topInstrument;
+      const W = 900, H = 1200;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#14110e');
+      g.addColorStop(1, '#0b0a09');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = 'rgba(232,200,114,0.12)';
+      ctx.beginPath();
+      ctx.arc(700, 80, 180, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.font = '700 48px Amiri, serif';
+      ctx.fillStyle = '#e0bf5c';
+      ctx.fillText('بصمة صوتي', W / 2, 70);
+
+      ctx.font = '600 24px Amiri, serif';
+      ctx.fillStyle = '#fff4d4';
+      const headline = report.headline;
+      wrapText(ctx, headline, W / 2, 120, W - 80, 32);
+
+
+      ctx.font = '500 18px Cairo, sans-serif';
+      ctx.fillStyle = '#b8a888';
+      ctx.fillText(`مدى ${report.totalRange.toFixed(1)} نصف تون · ${report.stabilityLabel}`, W / 2, 210);
+
+      const dialY = 230;
+      const dialW = 220;
+      const metrics = [
+        { label: 'ناعم', val: report.timbre.warmth, color: '#e0bf5c' },
+        { label: 'مليان', val: report.timbre.richness, color: '#2dd4bf' },
+        { label: 'لمّاع', val: report.timbre.brightness, color: '#a78bfa' },
+      ];
+      metrics.forEach((m, i) => {
+        const x = 80 + i * (dialW + 30);
+        ctx.fillStyle = '#d9cba8';
+        ctx.font = '600 16px Cairo, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(m.label, x, dialY);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(x, dialY + 10, dialW, 12);
+        ctx.fillStyle = m.color;
+        ctx.fillRect(x, dialY + 10, dialW * (m.val / 100), 12);
+        ctx.fillStyle = '#8d7f66';
+        ctx.font = '500 14px Cairo, sans-serif';
+        ctx.fillText(Math.round(m.val) + '/100', x, dialY + 40);
+      });
+
+      renderRadar();
+      ctx.textAlign = 'center';
+      ctx.drawImage(els.radar, (W - 480) / 2, 310, 480, 480);
+
+      if (topInst) {
+        ctx.font = '700 28px Amiri, serif';
+        ctx.fillStyle = '#e0bf5c';
+        ctx.fillText(`${topInst.emoji} ${topInst.nameAr}`, W / 2, 830);
+        ctx.font = '500 16px Cairo, sans-serif';
+        ctx.fillStyle = '#8d7f66';
+        ctx.fillText(`${(topInst.combined * 100).toFixed(0)}% تشابه · تقريبي`, W / 2, 860);
+      }
+
+      ctx.font = '500 16px Cairo, sans-serif';
+      ctx.fillStyle = '#8d7f66';
+      ctx.fillText('livefpl · بصمة صوت · التحليل على جهازك', W / 2, H - 40);
+
+      return c;
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '', ly = y;
+      for (const word of words) {
+        const test = line + word + ' ';
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line.trim(), x, ly);
+          line = word + ' ';
+          ly += lineHeight;
+        } else line = test;
+      }
+      if (line) ctx.fillText(line.trim(), x, ly);
+    }
+
+    async function shareResult() {
+      if (!allComplete()) return;
+      renderRadar();
+      const canvas = await createShareImage();
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      const file = new File([blob], 'basma-soti.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'بصمة صوتي', text: state.reportCache?.headline || 'بصمة صوتي' });
+          return;
+        }
+      } catch (err) { if (err?.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'basma-soti.png'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      state.takes = { 'aa-low': null, 'aa-high': null };
+      state.stepIndex = 0;
+      state.radarMode = 'aa-range';
+      state.shareMode = 'avg';
+      state.reportCache = null;
+      state.topInstrument = null;
+      els.results.classList.add('hidden');
+      els.previewRec.classList.add('hidden');
+      els.btnRedoStep.classList.add('hidden');
+      els.statusRec.textContent = 'جاهز';
+      els.statusRec.className = 'status-line';
+      els.btnRec.classList.remove('hidden');
+      els.btnStop.classList.add('hidden');
+      els.orSep.classList.remove('hidden');
+      els.uploadWrap.classList.remove('hidden', 'busy');
+      if (els.fileRec) els.fileRec.value = '';
+      const ctx = els.canvasRec.getContext('2d');
+      ctx.clearRect(0, 0, els.canvasRec.width, els.canvasRec.height);
+      els.radarToggles.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === 0));
+      updateStepUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function redoCurrentStep() {
+      const step = currentStep();
+      if (!step) return;
+      state.takes[step.id] = null;
+      els.previewRec.classList.add('hidden');
+      els.btnRedoStep.classList.add('hidden');
+      els.statusRec.textContent = 'جاهز';
+      els.statusRec.className = 'status-line';
+      if (els.fileRec) els.fileRec.value = '';
+      updateStepUI();
+    }
+
+    async function handleUploadFile(file) {
+      if (!file || state.recording) return;
+      const step = currentStep();
+      if (!step) return;
+      els.uploadWrap.classList.add('busy');
+      els.statusRec.textContent = `تحليل الملف… (${file.name})`;
+      els.statusRec.className = 'status-line';
+      try {
+        await processBlob(file, step);
+      } finally {
+        els.uploadWrap.classList.remove('busy');
+        if (els.fileRec) els.fileRec.value = '';
+      }
+    }
+
+    els.btnRec.addEventListener('click', startRecording);
+    els.btnStop.addEventListener('click', stopRecording);
+    els.btnUpload.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (state.recording) return;
+      els.fileRec.click();
+    });
+    els.btnRedoStep.addEventListener('click', redoCurrentStep);
+    els.btnReset.addEventListener('click', resetAll);
+    els.btnShare.addEventListener('click', shareResult);
+    els.fileRec.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleUploadFile(f);
+    });
+
+    els.radarToggles.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-mode]');
+      if (!btn) return;
+      state.radarMode = btn.dataset.mode;
+      els.radarToggles.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      renderRadar();
+    });
+
+    els.shareToggles.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-share]');
+      if (!btn) return;
+      state.shareMode = btn.dataset.share;
+      els.shareToggles.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      renderHarmShare();
+    });
+
+    els.btnSongUpload.addEventListener('click', (e) => {
+      e.preventDefault();
+      els.fileSong.click();
+    });
+    els.fileSong.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleSongFile(f);
+    });
+    els.btnSongPlay.addEventListener('click', playSongVocals);
+    els.btnSongStop.addEventListener('click', stopSongPlayback);
+
+    updateStepUI();
+  })();
+  </script>
+</body>
+</html>

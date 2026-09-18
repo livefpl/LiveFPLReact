@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>LiveFPL SPL · Saudi Pro League Fantasy</title>
+  <link rel="icon" href="https://livefpl.us/figures/new_logo.ico" type="image/x-icon" />
+  <meta name="description" content="Live rank, live leagues and transfer planner for RSL Fantasy (Saudi Pro League)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f8fa; --fg: #0f172a; --card: #fff; --muted: #64748b; --muted2: #eef2f6;
+      --border: #e2e8f0; --primary: #10b981; --primary-fg: #fff; --danger: #ef4444;
+      --played-bg: #fff; --played-fg: #0f172a; --toplay-bg: #1e9770; --toplay-fg: #fff;
+      --miss-bg: #ff325a; --miss-fg: #fff; --live-bg: #feae31; --live-fg: #111;
+      --bench-bg: #1f2937; --bench-fg: #fff; --header: #0f172a; --header-fg: #fff;
+      --shadow: 0 8px 24px rgba(15,23,42,.08);
+    }
+    html.dark {
+      --bg: #0b1220; --fg: #f1f5f9; --card: #121a2b; --muted: #94a3b8; --muted2: #1a2438;
+      --border: #243049; --primary: #34d399; --primary-fg: #062016; --danger: #f87171;
+      --played-bg: #1f2937; --played-fg: #e5e7eb; --header: #121a2b; --header-fg: #e2e8f0;
+      --shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg); color: var(--fg);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    h1,h2,h3,h4 { font-family: "Space Grotesk", Inter, sans-serif; margin: 0; }
+    a { color: inherit; }
+    button, input, select { font: inherit; touch-action: manipulation; }
+    select, input {
+      max-width: 100%;
+      background: var(--card); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: .45rem .6rem;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: .55rem max(.9rem, env(safe-area-inset-right)) .55rem max(.9rem, env(safe-area-inset-left));
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .logo-wrap { background: #0f172a; border-radius: 8px; padding: 4px 8px; display: flex; align-items: center; }
+    .logo-wrap img { height: 22px; }
+    .brand-sub { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--primary); margin-left: 2px; }
+    .spacer { flex: 1; }
+    .icon-btn, .tab, .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      border-radius: 10px; padding: .45rem .7rem; cursor: pointer;
+    }
+    .icon-btn { padding: .4rem .5rem; min-width: 40px; min-height: 40px; }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; font-weight: 700; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .tabs {
+      display: flex; gap: .35rem; overflow: auto; padding: .55rem .9rem;
+      position: sticky; top: 49px; z-index: 40; background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs[hidden] { display: none !important; }
+    .tab[hidden] { display: none !important; }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: transparent; font-weight: 700; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1rem .9rem 3rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+    .pad { padding: 1rem; }
+    .muted { color: var(--muted); }
+    .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .55rem; }
+    .stat { background: var(--muted2); border-radius: 12px; padding: .7rem; text-align: center; }
+    .stat b { display: block; font-size: 1.15rem; margin-top: .15rem; }
+    .stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .hero {
+      background: linear-gradient(135deg, rgba(16,185,129,.18), rgba(16,185,129,.04));
+      border: 2px solid rgba(16,185,129,.28); border-radius: 16px; padding: 1rem; text-align: center;
+    }
+    .hero .rank { font-size: 2.2rem; font-weight: 800; }
+    .delta.up { color: #059669; } .delta.down { color: #dc2626; }
+    .pitch-wrap { background: #0f172a; color: #fff; border-radius: 14px; overflow: hidden; }
+    .pitch-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; padding: .7rem .8rem; font-size: 12px; align-items: center; }
+    .pitch {
+      background: url("https://livefpl.us/figures/Pitch.svg") center/cover;
+      padding: .8rem .4rem 1rem; min-height: 420px;
+    }
+    .pline { display: flex; justify-content: center; gap: .35rem; margin: .35rem 0; flex-wrap: wrap; }
+    .pcard { width: 72px; text-align: center; cursor: default; position: relative; }
+    .pcard img { height: 42px; width: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+    .pname { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pts {
+      display: inline-block; min-width: 28px; border-radius: 6px; padding: 1px 5px;
+      font-size: 11px; font-weight: 800;
+    }
+    .eo-ph { font-size: 9px; color: rgba(255,255,255,.75); min-height: 14px; }
+    .badge { position: absolute; top: 10px; left: 2px; background: #0f172a; color: #fff; border-radius: 99px; font-size: 9px; font-weight: 800; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
+    .st-played { background: var(--played-bg); color: var(--played-fg); border: 1px solid var(--border); }
+    .st-playing { background: var(--live-bg); color: var(--live-fg); }
+    .st-to-play { background: var(--toplay-bg); color: var(--toplay-fg); }
+    .st-not-playing { background: var(--miss-bg); color: var(--miss-fg); }
+    .st-bench { background: var(--bench-bg); color: var(--bench-fg); }
+    .placeholder {
+      border: 1px dashed var(--border); border-radius: 14px; padding: 1rem; background: var(--card);
+    }
+    .placeholder h3 { font-size: 14px; margin-bottom: .35rem; }
+    .onboard { max-width: 440px; margin: 3rem auto; }
+    .onboard input {
+      width: 100%; text-align: center; font-size: 1.25rem; letter-spacing: .08em;
+      padding: .7rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    }
+    .league-bar { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: .6rem; }
+    .league-bar select { flex: 1; min-width: 180px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 10px; text-transform: uppercase; color: var(--muted); padding: .5rem; border-bottom: 1px solid var(--border); }
+    td { padding: .55rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr.me { background: rgba(16,185,129,.12); }
+    tr.lg-row { cursor: pointer; }
+    .chip { display: inline-block; background: #f59e0b; color: #111; font-weight: 800; font-size: 10px; padding: 1px 6px; border-radius: 6px; }
+    .fixtures { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+    .fx { background: var(--muted2); border-radius: 10px; padding: .55rem .65rem; font-size: 12px; }
+    .market { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 80; }
+    .market.open { display: block; }
+    .market-card { background: var(--card); max-width: 720px; margin: 4vh auto; border-radius: 16px; max-height: 92vh; overflow: auto; }
+    .player-list { display: grid; gap: .35rem; }
+    .player-list button { width: 100%; text-align: left; }
+    .warn { color: var(--danger); font-size: 13px; }
+    .ok { color: #059669; }
+    .progress { height: 6px; background: var(--muted2); border-radius: 99px; overflow: hidden; }
+    .progress > div { height: 100%; background: var(--primary); width: 0; }
+    .help { font-size: 13px; line-height: 1.45; }
+    .help code { background: var(--muted2); padding: 0 4px; border-radius: 4px; }
+    .subtabs { display: flex; gap: .4rem; margin: .8rem 0; }
+    .subtabs .tab { border-radius: 999px; padding: .4rem .9rem; }
+    .lg-board { background: #070d18; border-radius: 18px; padding: 12px 10px 18px; margin-top: 4px; }
+    .lg-title { text-align: center; color: var(--fg); font-size: 1.15rem; margin: .4rem 0 1rem; }
+    .lf-head { display: grid; grid-template-columns: 52px 1fr 36px 90px 52px 70px; gap: 8px; padding: 0 14px 8px; font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: .04em; }
+    .lf-card { background: #fff; color: #0f172a; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.18); cursor: pointer; }
+    .lf-card.me { outline: 2px solid var(--primary); }
+    .lf-top { display: grid; grid-template-columns: 52px minmax(0,1fr) 36px 90px 52px 70px 18px; gap: 8px; align-items: center; }
+    .lf-who { min-width: 0; }
+    .lf-cap { min-width: 0; }
+    .lf-c, .lf-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lf-cap-sm { display: none; }
+    .lf-yet-inline { display: none; }
+    .lf-gw::before, .lf-tot::before { display: none; }
+    .lf-pos { font-size: 22px; font-weight: 800; line-height: 1.05; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .trend { width: 18px; height: 18px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; background: #e2e8f0; color: #64748b; }
+    .trend.up { background: #dcfce7; color: #16a34a; }
+    .trend.down { background: #fee2e2; color: #e11d48; }
+    .lf-pos.up { color: #16a34a; } .lf-pos.down { color: #e11d48; }
+    .chev { color: #94a3b8; font-size: 22px; font-weight: 300; }
+    .lf-team { font-weight: 800; font-size: 15px; }
+    .lf-mgr { color: #64748b; font-size: 12px; }
+    .lf-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; align-items: center; }
+    .pill { font-size: 10px; font-weight: 800; border-radius: 999px; padding: 2px 7px; background: #e2e8f0; color: #475569; }
+    .pill.on { background: #22c55e; color: #fff; opacity: 1; }
+    .pill.off { background: transparent; border: 1px solid #cbd5e1; color: #64748b; opacity: 1; }
+    .pill.used { background: #e2e8f0; color: #64748b; opacity: .28; }
+    .lf-foot { color: #64748b; font-size: 11px; margin-top: 4px; }
+    .lf-tr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+    .xfer {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid #d1d5db; border-radius: 999px;
+      padding: 2px 9px; font-size: 11px; background: #f8fafc; color: #0f172a;
+    }
+    .xfer .out { color: #e11d48; text-decoration: line-through; font-weight: 500; }
+    .xfer .arrow { color: #94a3b8; }
+    .xfer .inn { color: #0f172a; font-weight: 800; }
+    .xfer .diff { color: #94a3b8; font-weight: 600; }
+    .xfer-sum { font-weight: 800; color: #be123c; font-size: 12px; }
+    .xfer-sum.gain { color: #16a34a; }
+    .lf-yet, .lf-gw, .lf-tot { font-weight: 800; text-align: center; }
+    .lf-tot { font-size: 20px; }
+    .lf-c { font-size: 13px; font-weight: 800; }
+    .lf-v { font-size: 11px; color: #94a3b8; }
+    .lf-exp { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+    .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; justify-items: center; }
+    .ptile { width: 100%; max-width: 74px; text-align: center; position: relative; }
+    .ptile img { height: 36px; }
+    .ptile .nm { background: #111; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 4px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ptile.bench .nm { background: #4b5563; }
+    .ptile .eo { background: #4ade80; color: #111; font-size: 10px; font-weight: 800; padding: 2px 0; }
+    .ptile.bench .eo { background: #1f2937; color: #e5e7eb; }
+    .ptile .sc { font-weight: 800; font-size: 14px; }
+    .ptile.bench .sc, .ptile .sc.sc-black {
+      background: transparent !important;
+      color: #111 !important;
+      border: none !important;
+    }
+    .ptile .capb { position: absolute; top: 8px; left: 2px; background: #111; color: #fff; border-radius: 99px; font-size: 8px; font-weight: 800; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
+    .ptile.bench::after { content: "BN"; position: absolute; top: 8px; right: 0; font-size: 8px; font-weight: 800; color: #fbbf24; }
+    .ptile.subin::after { content: "IN"; position: absolute; top: 8px; right: 0; font-size: 8px; font-weight: 800; color: #16a34a; }
+    .ptile.bench.subout::after { content: "OUT"; color: #e11d48; }
+    .owners { font-size: 12px; color: #475569; max-height: 180px; overflow: auto; }
+    .eo-wrap { overflow: auto; -webkit-overflow-scrolling: touch; }
+    .market-card { padding: 1rem; }
+    @media (max-width: 760px) {
+      .tabs { display: none !important; }
+      .topbar { padding: .4rem .55rem; gap: .35rem; }
+      .icon-btn { min-width: 44px; min-height: 44px; }
+      main { padding: .7rem .55rem 2.2rem; }
+      .onboard { margin: 1.2rem .2rem 2rem; }
+      .onboard input { font-size: 16px; }
+      .league-bar { flex-direction: column; align-items: stretch; gap: .35rem; margin-bottom: .5rem; }
+      .league-bar label { display: none; }
+      .league-bar select { min-width: 0; width: 100%; font-size: 16px; padding: .65rem .7rem; }
+      .league-n { font-size: 12px; }
+      .lg-title { font-size: 1rem; line-height: 1.35; margin: .15rem 0 .55rem; }
+      .subtabs { gap: .3rem; margin: .5rem 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .subtabs .tab { white-space: nowrap; padding: .45rem .75rem; font-size: 13px; }
+      .lg-board { padding: 8px 6px 14px; border-radius: 14px; }
+      .lf-head { display: none; }
+      .lf-card { padding: 10px; margin-bottom: 8px; }
+      .lf-top {
+        grid-template-columns: 36px minmax(0,1fr) 46px 58px;
+        grid-template-areas: "pos who gw tot";
+        gap: 4px 8px;
+        align-items: start;
+      }
+      .lf-pos { grid-area: pos; font-size: 18px; }
+      .lf-who { grid-area: who; }
+      .lf-gw { grid-area: gw; font-size: 17px; padding-top: 1px; }
+      .lf-tot { grid-area: tot; font-size: 17px; padding-top: 1px; }
+      .lf-yet, .lf-cap, .chev { display: none; }
+      .lf-cap-sm { display: block; color: #64748b; font-size: 11px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lf-yet-inline { display: inline; }
+      .lf-gw::before, .lf-tot::before {
+        display: block; font-size: 8px; font-weight: 800; color: #94a3b8;
+        letter-spacing: .05em; text-transform: uppercase; line-height: 1;
+        margin-bottom: 2px;
+      }
+      .lf-gw::before { content: attr(data-lbl); }
+      .lf-tot::before { content: attr(data-lbl); }
+      .lf-team, .lf-mgr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lf-team { font-size: 14px; }
+      .pgrid { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+      .ptile { max-width: 64px; }
+      .ptile img { height: 30px; }
+      .ptile .nm { font-size: 9px; }
+      .xfer { font-size: 10px; padding: 2px 7px; max-width: 100%; }
+      .grid3, .grid4 { grid-template-columns: repeat(2, 1fr); }
+      .pcard { width: 58px; }
+      .hide-sm { display: none; }
+      .pitch-head { grid-template-columns: 1fr; text-align: center; }
+      .pitch { min-height: 360px; padding: .55rem .2rem .8rem; }
+      .eo-table { font-size: 12px; }
+      .eo-table th:nth-child(4), .eo-table td:nth-child(4),
+      .eo-table th:nth-child(5), .eo-table td:nth-child(5) { display: none; }
+      .market-card { max-width: 100%; margin: 0; min-height: 100%; border-radius: 0; }
+      #pSearch { font-size: 16px; }
+    }
+    @media (max-width: 380px) {
+      .lf-top { grid-template-columns: 32px minmax(0,1fr) 42px 52px; gap: 4px 6px; }
+      .lf-pos { font-size: 16px; }
+      .pgrid { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="https://www.livefpl.net/rank" class="logo-wrap" title="LiveFPL">
+      <img src="https://livefpl.us/figures/livefpllogo.png" alt="LiveFPL" />
+    </a>
+    <span class="brand-sub">SPL</span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnLang" title="Language">AR</button>
+    <button class="icon-btn" id="btnTheme" title="Theme">☾</button>
+    <button class="icon-btn" id="btnId" title="Change ID">ID</button>
+  </header>
+  <nav class="tabs" id="tabs" hidden>
+    <button class="tab" data-tab="rank" hidden></button>
+    <button class="tab active" data-tab="leagues"></button>
+    <button class="tab" data-tab="planner" hidden></button>
+  </nav>
+  <main id="app"></main>
+  <div class="market" id="modal"></div>
+
+<script>
+const API = "https://livespl-curation.pythonanywhere.com";
+const ID_KEY = "spl_manager_id";
+const THEME_KEY = "spl_theme";
+const LANG_KEY = "spl_lang";
+const PLAN_KEY = (id) => `spl_plan_${id}`;
+const POS = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
+const I18N = {
+  en: {
+    langBtn: "AR",
+    rank: "Live Rank", leagues: "Live Leagues", planner: "Planner",
+    title: "Live rank for RSL Fantasy.",
+    by: "By Ragabolly · LiveFPL",
+    desc: "Enter your SPL Fantasy ID (not your FPL ID) to track live points, leagues and plan transfers.",
+    id: "SPL ID", go: "View my live rank", loading: "Loading…",
+    how: "How do I find my SPL ID?",
+    s1: "Open the official RSL Fantasy site and log in.",
+    s2: "Go to Points / My Team.",
+    s3: "The number after /entry/ in the URL is your ID.",
+    open: "Open RSL Fantasy",
+    change: "Change ID", gw: "Gameweek", pts: "Points", total: "Total",
+    net: "GW net", rankLbl: "Overall rank", gwRank: "GW rank", old: "Old rank",
+    tv: "TV", bank: "Bank", ft: "FT", hits: "Hits", bench: "Bench",
+    chip: "Chip", played: "Played", fixtures: "Fixtures",
+    eoNear: "EO% near you", eo1k: "EO% top 1k", coming: "Coming once EO samples exist.",
+    diffs: "Differentials", threats: "Threats", battle: "Live battle",
+    pickLeague: "Choose a league", loadMore: "Load more",
+    autosubs: "Official table + autosubs only", official: "Official rank from SPL",
+    cap: "Captain", yet: "Yet", transfers: "Transfers", chips: "Chips",
+    remain: "Remaining", used: "Used", expand: "Squad",
+    table: "Table", playersTab: "Players EOs in league", owned: "Owned", started: "Started", captained: "Captained", benched: "Benched",
+    gwShort: "GW", totShort: "Tot",
+    market: "Transfer market", setC: "Captain", setV: "Vice",
+    swap: "Bench swap", sell: "Sell", buy: "Buy",
+    wildcard: "Wildcard", pdbus: "Park the Bus", "2capt": "Two Captains", uteam: "Loan Rangers",
+    valid: "Valid XI", invalid: "Invalid XI", save: "Saved on this device",
+    errId: "Enter a valid numeric SPL ID.",
+    backend: "The PythonAnywhere app is still the hello-world stub. Paste flask_app.py, then reload the web app.",
+  },
+  ar: {
+    langBtn: "EN",
+    rank: "الترتيب المباشر", leagues: "الدوريات المباشرة", planner: "المخطط",
+    title: "ترتيب مباشر لفانتزي روشن.",
+    by: "بواسطة Ragabolly · LiveFPL",
+    desc: "أدخل معرف فانتزي الدوري السعودي (ليس FPL) لمتابعة النقاط والدوريات والانتقالات.",
+    id: "معرف SPL", go: "عرض ترتيبي", loading: "جاري التحميل…",
+    how: "كيف أجد معرفي؟",
+    s1: "افتح موقع فانتزي روشن وسجّل الدخول.",
+    s2: "اذهب إلى النقاط / فريقي.",
+    s3: "الرقم بعد /entry/ في الرابط هو معرفك.",
+    open: "فتح فانتزي روشن",
+    change: "تغيير المعرف", gw: "الجولة", pts: "النقاط", total: "المجموع",
+    net: "صافي الجولة", rankLbl: "الترتيب العام", gwRank: "ترتيب الجولة", old: "الترتيب السابق",
+    tv: "القيمة", bank: "البنك", ft: "انتقالات حرة", hits: "خصم", bench: "الاحتياط",
+    chip: "الشريحة", played: "لعب", fixtures: "المباريات",
+    eoNear: "ملكية قربك", eo1k: "ملكية أفضل 1000", coming: "ستظهر بعد جمع عينات الملكية.",
+    diffs: "الفرق", threats: "التهديدات", battle: "المعركة المباشرة",
+    pickLeague: "اختر دوريًا", loadMore: "المزيد",
+    autosubs: "الجدول الرسمي مع التبديلات التلقائية فقط", official: "ترتيب رسمي من SPL",
+    cap: "القائد", yet: "لم يلعب", transfers: "الانتقالات", chips: "الشرائح",
+    remain: "المتبقي", used: "المستخدم", expand: "التشكيلة",
+    table: "الجدول", playersTab: "ملكية اللاعبين في الدوري", owned: "امتلاك", started: "أساسي", captained: "قائد", benched: "دكة",
+    gwShort: "جولة", totShort: "مجموع",
+    market: "سوق الانتقالات", setC: "قائد", setV: "نائب",
+    swap: "تبديل دكة", sell: "بيع", buy: "شراء",
+    wildcard: "وايلد كارد", pdbus: "ركن الباص", "2capt": "قائدان", uteam: "لوان رينجرز",
+    valid: "تشكيلة صحيحة", invalid: "تشكيلة غير صحيحة", save: "محفوظ على هذا الجهاز",
+    errId: "أدخل معرفًا رقميًا صحيحًا.",
+    backend: "ما زال تطبيق PythonAnywhere على الرسالة الافتراضية. ارفع flask_app.py ثم أعد تحميل التطبيق.",
+  }
+};
+
+const state = {
+  id: Number(localStorage.getItem(ID_KEY) || 0) || null,
+  lang: localStorage.getItem(LANG_KEY) || "en",
+  tab: "leagues",
+  rank: null,
+  leagues: {},
+  leagueId: null,
+  leagueRows: [],
+  leaguePage: 0,
+  leagueHasNext: false,
+  leagueLoading: false,
+  leagueGen: 0,
+  leagueSub: "table",
+  openTeam: null,
+  playerQuery: "",
+  playerFocus: null,
+  planner: null,
+  plan: null,
+  marketPos: null,
+  sellPid: null,
+  swapFrom: null,
+  error: null,
+};
+
+function t(k) { return (I18N[state.lang] || I18N.en)[k] || I18N.en[k] || k; }
+function $(sel, root=document) { return root.querySelector(sel); }
+function fmt(n) { return n == null || Number.isNaN(n) ? "—" : Number(n).toLocaleString(); }
+function money(tenths) { return (Number(tenths || 0) / 10).toFixed(1); }
+
+function applyChrome() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  const dark = localStorage.getItem(THEME_KEY) === "dark";
+  document.documentElement.classList.toggle("dark", dark);
+  $("#btnLang").textContent = t("langBtn");
+  $("#btnTheme").textContent = dark ? "☀" : "☾";
+  const tabs = document.querySelectorAll("#tabs .tab");
+  tabs[0].textContent = t("rank");
+  tabs[1].textContent = t("leagues");
+  tabs[2].textContent = t("planner");
+  tabs.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === state.tab));
+}
+
+async function api(path) {
+  const r = await fetch(API + path, { cache: "no-store" });
+  const ct = r.headers.get("content-type") || "";
+  const text = await r.text();
+  if (!ct.includes("json") && text.trim().startsWith("Hello")) throw new Error(t("backend"));
+  let data;
+  try { data = JSON.parse(text); }
+  catch { throw new Error(t("backend")); }
+  if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+
+function stClass(s) {
+  if (s === "playing") return "st-playing";
+  if (s === "to-play") return "st-to-play";
+  if (s === "not-playing") return "st-not-playing";
+  if (s === "bench") return "st-bench";
+  return "st-played";
+}
+
+function playerCard(p, extra="") {
+  const mul = Number(p.mul != null ? p.mul : (p.role === "c" || p.role === "tc" ? 2 : p.role === "b" ? 0 : 1));
+  const role = mul >= 3 ? "TC" : mul >= 2 ? "C" : (p.role === "v" && mul < 2 ? "V" : "");
+  const raw = p.raw_points != null ? Number(p.raw_points) : null;
+  const pts = raw != null ? raw * mul : (p.points != null ? p.points : 0);
+  const status = mul === 0 && p.status !== "to-play" && p.status !== "playing" && p.status !== "not-playing" ? "bench" : p.status;
+  return `<div class="pcard" data-pid="${p.id}">
+    ${role ? `<span class="badge">${role}</span>` : ""}
+    <img src="${p.shirt}" alt="" />
+    <div class="pname">${p.name || ""}</div>
+    <span class="pts ${stClass(status)}">${pts}</span>
+    <div class="eo-ph">${mul > 1 ? "×"+mul+" · " : ""}EO —</div>
+    ${extra}
+  </div>`;
+}
+
+function isPdbus(chip) {
+  return chip === "pdbus" || chip === "PB" || chip === "BB";
+}
+
+function formationOk(counts) {
+  return counts[1] === 1 && counts[2] >= 3 && counts[2] <= 5 && counts[3] >= 2 && counts[3] <= 5 && counts[4] >= 1 && counts[4] <= 3;
+}
+
+function applyLeagueAutosubs(roster, chip) {
+  const rows = (roster || []).map(p => Object.assign({}, p, {
+    mul: Number(p.mul || 0),
+    orig_mul: Number(p.mul || 0),
+  }));
+  const subs = [];
+  if (!rows.length || isPdbus(chip)) return { rows, subs, extra: 0 };
+  const ordered = rows.slice().sort((a, b) => (a.position || 0) - (b.position || 0));
+  let xi = ordered.filter(p => (p.position || 0) <= 11);
+  const bench = ordered.filter(p => (p.position || 0) > 11);
+  const used = new Set();
+  const et = p => Number(p.pos || 0);
+  const counts = list => {
+    const c = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    list.forEach(p => { c[et(p)] = (c[et(p)] || 0) + 1; });
+    return c;
+  };
+  for (const starter of xi.slice()) {
+    if (starter.status !== "not-playing") continue;
+    const st = et(starter);
+    let replacement = null;
+    for (const bid of bench) {
+      if (used.has(bid.id)) continue;
+      if (bid.status === "not-playing") continue;
+      const bt = et(bid);
+      if (st === 1) {
+        if (bt !== 1) continue;
+      } else {
+        if (bt === 1) continue;
+        const trial = xi.map(p => p.id === starter.id ? bid : p);
+        if (!formationOk(counts(trial))) continue;
+      }
+      replacement = bid;
+      break;
+    }
+    if (replacement) {
+      used.add(replacement.id);
+      starter.mul = 0;
+      replacement.mul = Math.max(1, Number(replacement.mul) || 1);
+      xi = xi.map(p => p.id === starter.id ? replacement : p);
+      starter.sub_out = true;
+      replacement.sub_in = true;
+      subs.push({ out: starter.id, in: replacement.id });
+    }
+  }
+  const cap = rows.find(p => p.role === "c" || p.role === "tc");
+  const vice = rows.find(p => p.role === "v");
+  if (cap && cap.status === "not-playing") {
+    const viceOn = vice && Number(vice.mul) > 0 && vice.status !== "not-playing";
+    if (viceOn) {
+      vice.mul = Math.max(2, Number(cap.orig_mul) || 2);
+      cap.mul = 0;
+    }
+  }
+  const extra = rows.reduce((s, p) => s + (Number(p.mul) - Number(p.orig_mul)) * visualPoints(p), 0);
+  return { rows, subs, extra };
+}
+
+function withAutosubs(r) {
+  if (isPdbus(r.active_chip)) {
+    return Object.assign({}, r, { autosub_extra: 0 });
+  }
+  const { rows, extra, subs } = applyLeagueAutosubs(r.roster || [], r.active_chip);
+  const extraUse = Number(r.autosub_extra || 0) || extra;
+  return Object.assign({}, r, {
+    roster: rows,
+    autosub_extra: extraUse,
+    autosubs: (r.autosubs && r.autosubs.length) ? r.autosubs : subs,
+  });
+}
+
+function isPlaying(p, chip) {
+  if (!p) return false;
+  const pos = Number(p.position || 0);
+  const mul = Number(p.mul);
+  if (pos > 11) {
+    if (isPdbus(chip)) return false;
+    return Number.isFinite(mul) ? mul > 0 : p.on_xi === true;
+  }
+  if (Number.isFinite(mul)) return mul > 0;
+  if (p.on_xi === false) return false;
+  return p.role !== "b";
+}
+
+function splitSquad(list, chip) {
+  const rows = (list || []).slice().sort((a, b) => (a.pos || 0) - (b.pos || 0) || (a.position || 0) - (b.position || 0));
+  return {
+    xi: rows.filter(p => isPlaying(p, chip)),
+    bench: rows.filter(p => !isPlaying(p, chip)),
+  };
+}
+
+function liveGw(r) {
+  return Number(r.official_gw != null ? r.official_gw : 0) + Number(r.autosub_extra || 0);
+}
+function liveTotal(r) {
+  return Number(r.official_total != null ? r.official_total : 0) + Number(r.autosub_extra || 0);
+}
+
+const CHIP_ORDER = [
+  { code: "wildcard", label: "WC", aliases: ["WC"] },
+  { code: "2capt", label: "2C", aliases: ["2C"] },
+  { code: "pdbus", label: "PB", aliases: ["PB", "BB"] },
+  { code: "uteam", label: "LR", aliases: ["LR", "UT"] },
+];
+
+function chipPills(r) {
+  const used = new Set(r.used_chips || []);
+  const active = r.active_chip_label || "";
+  return CHIP_ORDER.map(c => {
+    const on = c.label === active || c.aliases.includes(active) || r.active_chip === c.code;
+    const was = !on && (c.aliases.some(a => used.has(a)) || used.has(c.label));
+    const cls = on ? "pill on" : was ? "pill used" : "pill off";
+    return `<span class="${cls}">${c.label}</span>`;
+  }).join("");
+}
+
+function leagueEO(rows) {
+  const ready = (rows || []).filter(r => (r.roster || []).length);
+  const n = ready.length || 1;
+  const map = {};
+  const owners = {};
+  ready.forEach(r => {
+    const seen = new Set();
+    (r.roster || []).forEach(p => {
+      const id = p.id;
+      if (!map[id]) map[id] = { id, name: p.name, shirt: p.shirt, team: p.team, pos: p.pos, own: 0, start: 0, cap: 0, bench: 0, eo: 0 };
+      if (!owners[id]) owners[id] = [];
+      if (!seen.has(id)) {
+        map[id].own++;
+        seen.add(id);
+        owners[id].push({ team: r.team_name, manager: r.manager_name, mul: Number(p.mul || 0), role: p.role, starter: isPlaying(p, r.active_chip) });
+      }
+      const mul = Number(p.mul || 0);
+      map[id].eo += mul;
+      if (mul >= 2) map[id].cap++;
+      if (isPlaying(p, r.active_chip)) map[id].start++;
+      else map[id].bench++;
+    });
+  });
+  const list = Object.values(map).map(x => ({
+    ...x,
+    n,
+    own_pct: 100 * x.own / n,
+    start_pct: 100 * x.start / n,
+    cap_pct: 100 * x.cap / n,
+    bench_pct: 100 * x.bench / n,
+    eo_pct: 100 * x.eo / n,
+    owners: owners[x.id] || [],
+  })).sort((a, b) => b.eo_pct - a.eo_pct || b.own_pct - a.own_pct);
+  const byId = {};
+  list.forEach(x => { byId[x.id] = x; });
+  return { list, byId, n };
+}
+
+function visualPoints(p) {
+  if (p.raw_points != null && p.raw_points !== "") return Number(p.raw_points);
+  const mul = Number(p.mul || 0);
+  const pts = Number(p.points || 0);
+  if (mul > 1) return pts / mul;
+  return pts;
+}
+
+function slotWeight(p) {
+  return Math.max(1, Number(p.mul) || 1);
+}
+
+function playedText(r) {
+  const xi = (r.roster || []).filter(p => isPlaying(p, r.active_chip));
+  if (!xi.length) return r.played_text || "—";
+  const den = xi.reduce((s, p) => s + slotWeight(p), 0);
+  const num = xi.reduce((s, p) => s + ((p.status === "played" || p.status === "playing") ? slotWeight(p) : 0), 0);
+  return `${num}/${den || 11}`;
+}
+
+function yetCount(r) {
+  const xi = (r.roster || []).filter(p => isPlaying(p, r.active_chip));
+  if (!xi.length) return r.yet;
+  return xi.reduce((s, p) => s + (p.status === "to-play" ? slotWeight(p) : 0), 0);
+}
+
+function playerTile(p, eoMap, chip) {
+  const mul = Number(p.mul || 0);
+  const bench = !isPlaying(p, chip);
+  const eo = eoMap && eoMap[p.id] ? eoMap[p.id].eo_pct : null;
+  const raw = visualPoints(p);
+  const pts = bench ? raw : raw * Math.max(1, mul || 1);
+  const cap = mul >= 2 ? "C" : "";
+  const nm = (p.name || "") + (mul >= 2 ? ` (${cap}${mul > 2 ? mul : ""})` : "");
+  const subCls = p.sub_in ? " subin" : (p.sub_out ? " subout" : "");
+  return `<div class="ptile ${bench ? "bench" : ""}${subCls}">
+    ${cap ? `<span class="capb">${cap}</span>` : ""}
+    <img src="${p.shirt}" alt="" />
+    <div class="nm">${nm}</div>
+    <div class="eo">${eo == null ? "—" : eo.toFixed(1) + "%"}</div>
+    <div class="sc ${bench ? "sc-black" : stClass(p.status)}">${pts}</div>
+  </div>`;
+}
+
+function transferLine(r) {
+  const xs = r.transfers || [];
+  if (!xs.length) return "";
+  const hitCost = Math.abs(Number(r.gw_hits || 0));
+  let delta = 0;
+  const pills = xs.map(x => {
+    let inn = Number(x.in_points);
+    let outp = Number(x.out_points);
+    if (!Number.isFinite(inn)) {
+      const row = (r.roster || []).find(p => Number(p.id) === Number(x.in_id));
+      inn = row && row.raw_points != null ? Number(row.raw_points) : 0;
+    }
+    if (!Number.isFinite(outp)) outp = 0;
+    const diff = inn - outp;
+    delta += diff;
+    return `<span class="xfer"><span class="out">${x.out}</span><span class="arrow">→</span><span class="inn">${x.in}</span><span class="diff">(${diff})</span></span>`;
+  }).join("");
+  const net = delta - hitCost;
+  const sum = hitCost ? `(${delta} - ${hitCost} = ${net})` : `(${delta} = ${net})`;
+  const sumCls = net > 0 ? "xfer-sum gain" : "xfer-sum";
+  return `<div class="lf-tr">${pills}<span class="${sumCls}">${sum}</span></div>`;
+}
+
+function byPos(rows) {
+  const g = {1:[],2:[],3:[],4:[]};
+  (rows || []).forEach(p => { (g[p.pos] || g[1]).push(p); });
+  return g;
+}
+
+function onboardHTML() {
+  return `<div class="card pad onboard">
+    <div class="logo-wrap" style="width:max-content;margin:0 auto 10px"><img src="https://livefpl.us/figures/livefpllogo.png" alt=""></div>
+    <p class="muted" style="text-align:center;font-size:12px">${t("by")}</p>
+    <h1 style="text-align:center;margin:.4rem 0">${t("title")}</h1>
+    <p class="muted" style="text-align:center">${t("desc")}</p>
+    <form id="idForm" style="margin-top:1rem">
+      <label class="muted" style="display:block;margin-bottom:.35rem">${t("id")}</label>
+      <input id="idInput" inputmode="numeric" placeholder="e.g. 3284" value="${state.id || ""}" />
+      <p class="warn" id="idErr"></p>
+      <button class="btn primary" style="width:100%;margin-top:.6rem;padding:.75rem">${t("go")}</button>
+    </form>
+    <details class="help" style="margin-top:1rem">
+      <summary>${t("how")}</summary>
+      <p>1. ${t("s1")}<br>2. ${t("s2")}<br>3. ${t("s3")}</p>
+      <p><code>en.fantasy.spl.com.sa/entry/<b>12345</b>/event/6</code></p>
+      <p><a href="https://en.fantasy.spl.com.sa/" target="_blank">${t("open")}</a></p>
+    </details>
+  </div>`;
+}
+
+function rankHTML(d) {
+  const delta = (d.old_rank || 0) - (d.rank || 0);
+  const arrow = delta > 0 ? "up" : delta < 0 ? "down" : "same";
+  const all = [
+    ...(d.players.goalkeepers || []),
+    ...(d.players.defenders || []),
+    ...(d.players.midfielders || []),
+    ...(d.players.forwards || []),
+    ...(d.players.bench || []),
+  ];
+  const { xi, bench } = splitSquad(all, d.active_chip);
+  const pos = byPos(xi);
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:1rem">
+      <div>
+        <h1>${d.team_name || ""}</h1>
+        <p class="muted">${d.manager_name || ""} · ${t("gw")} ${d.gw}${d.active_chip_label ? ` · <span class="chip">${d.active_chip_label}</span>` : ""}</p>
+      </div>
+      <button class="btn" id="changeId">${t("change")}</button>
+    </div>
+    <div class="hero" style="margin-bottom:1rem">
+      <div class="muted">${t("rankLbl")} · ${t("official")}</div>
+      <div class="rank">${fmt(d.rank)}
+        <img src="https://livefpl.us/figures/${arrow}.png" alt="" style="height:18px;vertical-align:middle">
+      </div>
+      <div class="delta ${delta>0?"up":delta<0?"down":""}">${delta>0?"+":""}${fmt(delta)} ${t("old")} ${fmt(d.old_rank)}</div>
+    </div>
+    <div class="grid3" style="margin-bottom:1rem">
+      <div class="stat"><span>${t("pts")}</span><b>${d.hits ? `${d.points}(-${d.hits})=${d.net}` : d.points}</b></div>
+      <div class="stat"><span>${t("total")}</span><b>${fmt(d.total)}</b></div>
+      <div class="stat"><span>${t("gwRank")}</span><b>${fmt(d.gw_rank)}</b></div>
+      <div class="stat"><span>${t("tv")}</span><b>${d.tv.toFixed(1)}</b></div>
+      <div class="stat"><span>${t("ft")}</span><b>${d.ft === 99 ? "∞" : d.ft}</b></div>
+      <div class="stat"><span>${t("bench")}</span><b>${d.bench_points}</b></div>
+    </div>
+    <div class="grid4" style="margin-bottom:1rem">
+      <div class="placeholder"><h3>${t("eoNear")}</h3><p class="muted">${t("coming")}</p></div>
+      <div class="placeholder"><h3>${t("eo1k")}</h3><p class="muted">${t("coming")}</p></div>
+      <div class="placeholder"><h3>${t("diffs")}</h3><p class="muted">${t("coming")}</p></div>
+      <div class="placeholder"><h3>${t("threats")}</h3><p class="muted">${t("coming")}</p></div>
+    </div>
+    <div class="pitch-wrap" style="margin-bottom:1rem">
+      <div class="pitch-head">
+        <div><b>${d.team_name}</b><div class="muted">${t("gw")} ${d.gw}</div></div>
+        <div style="text-align:center"><b>🔢 ${d.net}</b><div>🌎 ${fmt(d.rank)}</div></div>
+        <div style="text-align:end" class="muted">${t("played")} ${d.played_text}<br>Avg ${d.average || "—"}</div>
+      </div>
+      <div class="pitch">
+        <div class="pline">${(pos[1]||[]).map(playerCard).join("")}</div>
+        <div class="pline">${(pos[2]||[]).map(playerCard).join("")}</div>
+        <div class="pline">${(pos[3]||[]).map(playerCard).join("")}</div>
+        <div class="pline">${(pos[4]||[]).map(playerCard).join("")}</div>
+        <div class="pline" style="margin-top:1rem;opacity:.95">${bench.map(p => playerCard(p)).join("")}</div>
+      </div>
+    </div>
+    <div class="placeholder" style="margin-bottom:1rem"><h3>${t("battle")}</h3><p class="muted">${t("coming")}</p></div>
+    <h3 style="margin:.4rem 0">${t("fixtures")}</h3>
+    <div class="fixtures">${(d.fixtures||[]).map(f => `
+      <div class="fx">
+        <b>${f.team_h.short}</b> ${f.team_h.score ?? ""}–${f.team_a.score ?? ""} <b>${f.team_a.short}</b>
+        <div class="muted">${f.finished ? "FT" : f.started ? (f.minutes+"'") : new Date(f.kickoff).toLocaleString()}</div>
+      </div>`).join("")}</div>
+  `;
+}
+
+function leagueHTML() {
+  const d = state.rank;
+  const leagues = (d && d.leagues) || [];
+  const rows = state.leagueRows.map(withAutosubs).sort((a, b) => liveTotal(b) - liveTotal(a) || liveGw(b) - liveGw(a) || (a.entry_id || 0) - (b.entry_id || 0));
+  rows.forEach((r, i) => { r.rank = i + 1; });
+  const eo = leagueEO(rows);
+  const sub = state.leagueSub || "table";
+  const q = (state.playerQuery || "").toLowerCase();
+  const plist = eo.list.filter(p => !q || (p.name || "").toLowerCase().includes(q) || (p.team || "").toLowerCase().includes(q));
+  const lgName = (leagues.find(l => String(l.id) === String(state.leagueId)) || {}).name || "League";
+  return `
+    <div class="league-bar">
+      <label>${t("pickLeague")}</label>
+      <select id="leagueSel">${leagues.map(l => `<option value="${l.id}" ${String(l.id)===String(state.leagueId)?"selected":""}>${l.name} ${l.rank?`(#${l.rank})`:""}</option>`).join("")}</select>
+      <span class="muted league-n">${t("autosubs")} · n=${eo.n}</span>
+    </div>
+    <h2 class="lg-title">${lgName} — Live ${t("gw")} ${d && d.gw ? d.gw : ""} ${t("table")}</h2>
+    <div class="subtabs">
+      <button class="tab ${sub==="table"?"active":""}" data-lsub="table">${t("table")}</button>
+      <button class="tab ${sub==="players"?"active":""}" data-lsub="players">${t("playersTab")}</button>
+    </div>
+    <div class="progress" id="lgProg"><div></div></div>
+    <p class="muted" id="lgStatus"></p>
+    <div class="lg-board">
+    ${sub === "players" ? `
+      <input id="pSearch" value="${state.playerQuery || ""}" placeholder="${t("playersTab")}…" style="width:100%;margin:0 0 12px;padding:.6rem;border-radius:10px;border:1px solid #243049;background:#121a2b;color:#f1f5f9" />
+      <div class="card eo-wrap">
+        <table class="eo-table">
+          <thead><tr><th></th><th>${t("owned")}</th><th>${t("started")}</th><th>${t("captained")}</th><th>${t("benched")}</th><th>EO</th></tr></thead>
+          <tbody>
+            ${plist.map(p => `
+              <tr class="lg-row" data-pid="${p.id}">
+                <td><img src="${p.shirt}" style="height:22px;vertical-align:middle"> <b>${p.name}</b> <span class="muted">${p.team || ""}</span></td>
+                <td>${p.own_pct.toFixed(1)}%</td>
+                <td>${p.start_pct.toFixed(1)}%</td>
+                <td>${p.cap_pct.toFixed(1)}%</td>
+                <td>${p.bench_pct.toFixed(1)}%</td>
+                <td><b>${p.eo_pct.toFixed(1)}%</b></td>
+              </tr>
+              ${String(state.playerFocus)===String(p.id) ? `<tr><td colspan="6" class="owners">${(p.owners||[]).map(o => `${o.team} (${o.manager}) · ${Number(o.mul)>=2?"C":(o.starter?"XI":"BN")} ×${o.mul}`).join("<br>") || "—"}</td></tr>` : ""}
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : `
+      <div class="lf-head"><div>Pos</div><div>Manager</div><div>${t("yet")}</div><div>(C)</div><div>GW</div><div>${t("total")}</div></div>
+      ${rows.map(r => {
+        const open = String(state.openTeam) === String(r.entry_id);
+        const sq = splitSquad(r.roster || [], r.active_chip);
+        const trend = r.trend || "same";
+        const mark = trend==="up"?"▲":trend==="down"?"▼":"•";
+        const yet = yetCount(r);
+        return `<div class="lf-card ${r.entry_id===state.id?"me":""}" data-eid="${r.entry_id}">
+          <div class="lf-top">
+            <div class="lf-pos ${trend}"><span class="trend ${trend}">${mark}</span>${r.rank}</div>
+            <div class="lf-who">
+              <div class="lf-team">${r.team_name||""}</div>
+              <div class="lf-mgr">${r.manager_name||""}</div>
+              <div class="lf-meta"><span class="pill">OR ${fmt(r.overall_rank)}</span>${chipPills(r)}</div>
+              <div class="lf-foot">TV ${r.team_value != null ? r.team_value.toFixed(1) : "—"} · PLAYED ${playedText(r)}<span class="lf-yet-inline"> · ${t("yet")} ${yet ?? "—"}</span></div>
+              <div class="lf-cap-sm">${r.captain||"—"}${r.vice ? ` · ${r.vice}` : ""}</div>
+              ${transferLine(r)}
+            </div>
+            <div class="lf-yet">${yet ?? "—"}</div>
+            <div class="lf-cap"><div class="lf-c">${r.captain||"—"}</div><div class="lf-v">${r.vice||""}</div></div>
+            <div class="lf-gw" data-lbl="${t("gwShort")}">${liveGw(r)}</div>
+            <div class="lf-tot" data-lbl="${t("totShort")}">${fmt(liveTotal(r))}</div>
+            <div class="chev">›</div>
+          </div>
+          ${open ? `<div class="lf-exp">
+            <div class="pgrid">${sq.xi.map(p => playerTile(p, eo.byId, r.active_chip)).join("")}</div>
+            ${sq.bench.length ? `<div class="pgrid" style="margin-top:10px">${sq.bench.map(p => playerTile(p, eo.byId, r.active_chip)).join("")}</div>` : ""}
+          </div>` : ""}
+        </div>`;
+      }).join("")}
+    `}
+    </div>
+    ${state.leagueHasNext ? `<p style="text-align:center;margin-top:1rem"><button class="btn" id="lgMore">${t("loadMore")}</button></p>` : ""}
+  `;
+}
+
+function planValid(picks, players) {
+  const xi = picks.slice(0,11);
+  const c = {1:0,2:0,3:0,4:0};
+  xi.forEach(id => { const t = (players[id]||players[String(id)]||{}).type; c[t]=(c[t]||0)+1; });
+  return c[1]===1 && c[2]>=3 && c[2]<=5 && c[3]>=2 && c[3]<=5 && c[4]>=1 && c[4]<=3 && xi.length===11;
+}
+
+function teamCount(picks, players, team) {
+  return picks.filter(id => (players[id]||players[String(id)]||{}).team === team).length;
+}
+
+function sellPrice(now, bought) {
+  const profit = now - bought;
+  if (profit <= 0) return now;
+  return bought + Math.floor(profit / 2);
+}
+
+function planHits(plan) {
+  const used = plan.transfers.length;
+  const ft = plan.chip === "wildcard" || plan.chip === "uteam" || plan.ft >= 99 ? 99 : plan.ft;
+  if (ft >= 99) return 0;
+  return Math.max(0, used - ft) * 4;
+}
+
+function plannerHTML() {
+  const snap = state.planner;
+  const plan = state.plan;
+  const players = snap.players;
+  const byId = (id) => players[id] || players[String(id)] || { name: id, type: 0, shirt: "", team_short: "" };
+  const rows = {1:[],2:[],3:[],4:[], b:[]};
+  plan.picks.forEach((id, i) => {
+    const p = byId(id);
+    const card = {
+      id, name: p.name, shirt: p.shirt, points: Number(p.ep_next || p.ep_this || 0),
+      status: "to-play", role: id===plan.cap ? "c" : id===plan.vice ? "v" : (i>=11?"b":"s"),
+      raw_points: 0
+    };
+    if (i>=11 && plan.chip !== "pdbus") rows.b.push(card);
+    else rows[p.type] = rows[p.type] || [], rows[p.type].push(card);
+  });
+  const value = plan.picks.reduce((s,id)=> s + (byId(id).cost||0), 0);
+  const hits = planHits(plan);
+  const ok = planValid(plan.picks, players);
+  const fxByTeam = {};
+  (snap.fixtures||[]).filter(f => f.event >= snap.gw && f.event <= snap.gw+4).forEach(f => {
+    (fxByTeam[f.team_h] = fxByTeam[f.team_h] || []).push({ opp: f.team_a, h: true, ev: f.event, d: f.difficulty_h });
+    (fxByTeam[f.team_a] = fxByTeam[f.team_a] || []).push({ opp: f.team_h, h: false, ev: f.event, d: f.difficulty_a });
+  });
+  const teamName = (id) => (snap.teams.find(x => x.id===id)||{}).short || id;
+  return `
+    <div class="row" style="justify-content:space-between">
+      <div><h1>${snap.team_name}</h1><p class="muted">${t("gw")} ${snap.gw} · ${t("save")}</p></div>
+      <div class="muted">${ok ? t("valid") : `<span class="warn">${t("invalid")}</span>`}</div>
+    </div>
+    <div class="grid4" style="margin:1rem 0">
+      <div class="stat"><span>${t("bank")}</span><b>${money(plan.bank)}</b></div>
+      <div class="stat"><span>${t("tv")}</span><b>${money(value)}</b></div>
+      <div class="stat"><span>${t("ft")}</span><b>${plan.ft>=99?"∞":plan.ft} / ${plan.transfers.length}${hits?` (-${hits})`:""}</b></div>
+      <div class="stat"><span>${t("chip")}</span><b>${plan.chip ? t(plan.chip) : "—"}</b></div>
+    </div>
+    <div class="row" style="margin-bottom:1rem">
+      ${["wildcard","pdbus","2capt","uteam"].map(c => `<button class="btn ${plan.chip===c?"primary":""}" data-chip="${c}" ${snap.chips_available[c]?"":"disabled"}>${t(c)}</button>`).join("")}
+    </div>
+    <div class="pitch-wrap">
+      <div class="pitch">
+        <div class="pline">${(rows[1]||[]).map(p => playerCard(p)).join("")}</div>
+        <div class="pline">${(rows[2]||[]).map(p => playerCard(p)).join("")}</div>
+        <div class="pline">${(rows[3]||[]).map(p => playerCard(p)).join("")}</div>
+        <div class="pline">${(rows[4]||[]).map(p => playerCard(p)).join("")}</div>
+        <div class="pline" style="margin-top:1rem">${(rows.b||[]).map(p => playerCard(p)).join("")}</div>
+      </div>
+    </div>
+    <p class="muted" style="margin:.6rem 0">Tap a player: ${t("setC")} / ${t("sell")} / ${t("swap")}</p>
+    <h3>${t("fixtures")}</h3>
+    <div class="card pad" style="overflow:auto">
+      <table><thead><tr><th></th>${[0,1,2,3,4].map(i=>`<th>GW ${snap.gw+i}</th>`).join("")}</tr></thead>
+      <tbody>${snap.teams.map(tm => `<tr><td><b>${tm.short}</b></td>${[0,1,2,3,4].map(i => {
+        const hit = (fxByTeam[tm.id]||[]).find(x => x.ev===snap.gw+i);
+        return `<td>${hit ? (hit.h?"":"@")+teamName(hit.opp) : "—"}</td>`;
+      }).join("")}</tr>`).join("")}</tbody></table>
+    </div>
+  `;
+}
+
+function savePlan() {
+  localStorage.setItem(PLAN_KEY(state.id), JSON.stringify(state.plan));
+}
+
+function seedPlan(snap) {
+  const saved = localStorage.getItem(PLAN_KEY(state.id));
+  if (saved) {
+    try { return JSON.parse(saved); } catch {}
+  }
+  return {
+    picks: snap.picks.slice(),
+    cap: snap.cap,
+    vice: snap.vice,
+    bank: snap.bank,
+    ft: snap.ft,
+    chip: null,
+    transfers: [],
+    bought: Object.assign({}, snap.bought_values),
+  };
+}
+
+function render() {
+  applyChrome();
+  const app = $("#app");
+  $("#tabs").hidden = !state.id;
+  if (!state.id) { app.innerHTML = onboardHTML(); bindOnboard(); return; }
+  if (state.error && !state.rank) {
+    app.innerHTML = `<div class="card pad"><p class="warn">${state.error}</p><p><button class="btn" id="changeId">${t("change")}</button></p></div>`;
+    $("#changeId").onclick = () => { state.id=null; localStorage.removeItem(ID_KEY); render(); };
+    return;
+  }
+  if (state.tab === "rank") {
+    app.innerHTML = state.rank ? rankHTML(state.rank) : `<p class="muted">${t("loading")}</p>`;
+    const c = $("#changeId"); if (c) c.onclick = () => { state.id=null; localStorage.removeItem(ID_KEY); render(); };
+  } else if (state.tab === "leagues") {
+    app.innerHTML = state.rank ? leagueHTML() : `<p class="muted">${t("loading")}</p>`;
+    const sel = $("#leagueSel");
+    if (sel) sel.onchange = () => startLeague(Number(sel.value));
+    const more = $("#lgMore");
+    if (more) more.onclick = () => loadLeaguePage();
+    document.querySelectorAll("[data-lsub]").forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
+      state.leagueSub = b.dataset.lsub;
+      render();
+    });
+    document.querySelectorAll(".lf-card").forEach(card => {
+      card.onclick = () => {
+        const id = Number(card.dataset.eid);
+        state.openTeam = state.openTeam === id ? null : id;
+        render();
+      };
+    });
+    const ps = $("#pSearch");
+    if (ps) {
+      ps.oninput = () => {
+        state.playerQuery = ps.value;
+        const q = ps.value.toLowerCase();
+        document.querySelectorAll("tr[data-pid]").forEach(tr => {
+          const show = !q || tr.textContent.toLowerCase().includes(q);
+          tr.style.display = show ? "" : "none";
+          const det = tr.nextElementSibling;
+          if (det && !det.dataset.pid) det.style.display = show ? "" : "none";
+        });
+      };
+    }
+    document.querySelectorAll("tr[data-pid]").forEach(tr => {
+      tr.onclick = () => {
+        const id = Number(tr.dataset.pid);
+        state.playerFocus = state.playerFocus === id ? null : id;
+        render();
+      };
+    });
+  } else {
+    app.innerHTML = (state.planner && state.plan) ? plannerHTML() : `<p class="muted">${t("loading")}</p>`;
+    document.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
+      state.plan.chip = state.plan.chip === b.dataset.chip ? null : b.dataset.chip;
+      savePlan(); render();
+    });
+    document.querySelectorAll(".pcard").forEach(el => el.onclick = () => openPlayerAction(Number(el.dataset.pid)));
+  }
+}
+
+function bindOnboard() {
+  $("#idForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const id = parseInt($("#idInput").value.trim(), 10);
+    if (!id) { $("#idErr").textContent = t("errId"); return; }
+    try {
+      await setId(id);
+    } catch (err) {
+      $("#idErr").textContent = err.message;
+    }
+  };
+}
+
+async function setId(id) {
+  state.id = id;
+  localStorage.setItem(ID_KEY, String(id));
+  state.error = null;
+  state.rank = null;
+  state.planner = null;
+  state.plan = null;
+  render();
+  await loadRank();
+}
+
+async function loadRank() {
+  try {
+    state.rank = await api("/api/rank/" + state.id);
+    if (!state.leagueId && state.rank.leagues && state.rank.leagues.length) {
+      state.leagueId = state.rank.leagues[state.rank.leagues.length - 1].id;
+    }
+    render();
+    if (state.tab === "leagues" && state.leagueRows.length === 0 && state.leagueId) startLeague(state.leagueId);
+  } catch (e) {
+    state.error = e.message;
+    render();
+  }
+}
+
+async function startLeague(id) {
+  const gen = ++state.leagueGen;
+  state.leagueId = id;
+  state.leagueRows = [];
+  state.leaguePage = 0;
+  state.leagueHasNext = true;
+  state.leagueLoading = false;
+  render();
+  await loadLeaguePage(gen);
+}
+
+async function loadLeaguePage(gen) {
+  const myGen = gen || state.leagueGen;
+  if (!state.leagueId || myGen !== state.leagueGen) return;
+  if (gen == null && state.leagueLoading) return;
+  const leagueId = state.leagueId;
+  const next = state.leaguePage + 1;
+  state.leagueLoading = true;
+  const st = $("#lgStatus"); if (st) st.textContent = t("loading") + " p" + next;
+  try {
+    const data = await api(`/api/league/${leagueId}?page=${next}&autosubs=1`);
+    if (myGen !== state.leagueGen) return;
+    state.leaguePage = data.page;
+    state.leagueHasNext = data.has_next;
+    state.leagueRows = state.leagueRows.concat(data.rows || []);
+    state.leagueRows.sort((a,b) => liveTotal(b) - liveTotal(a) || liveGw(b) - liveGw(a) || (a.entry_id||0) - (b.entry_id||0));
+    state.leagueRows.forEach((r,i) => r.rank = i+1);
+    const prog = $("#lgProg > div");
+    if (prog) prog.style.width = Math.min(100, (state.leagueRows.length/1000)*100) + "%";
+  } catch (e) {
+    if (myGen !== state.leagueGen) return;
+    const st2 = $("#lgStatus"); if (st2) st2.textContent = e.message;
+  } finally {
+    if (myGen === state.leagueGen) {
+      state.leagueLoading = false;
+      render();
+    }
+  }
+}
+
+async function loadPlanner() {
+  if (state.planner) { render(); return; }
+  try {
+    state.planner = await api("/api/planner/" + state.id);
+    state.plan = seedPlan(state.planner);
+    render();
+  } catch (e) {
+    state.error = e.message; render();
+  }
+}
+
+function openPlayerAction(pid) {
+  const snap = state.planner;
+  const p = snap.players[pid] || snap.players[String(pid)];
+  const bought = Number((state.plan.bought||{})[pid] || (state.plan.bought||{})[String(pid)] || p.cost);
+  const sell = sellPrice(p.cost, bought);
+  $("#modal").className = "market open";
+  $("#modal").innerHTML = `<div class="market-card pad">
+    <div class="row" style="justify-content:space-between"><h3>${p.name}</h3><button class="icon-btn" id="closeM">✕</button></div>
+    <p class="muted">${POS[p.type]} · ${p.team_short} · ${money(p.cost)} · sell ${money(sell)}</p>
+    <div class="row">
+      <button class="btn primary" id="doC">${t("setC")}</button>
+      <button class="btn" id="doV">${t("setV")}</button>
+      <button class="btn" id="doSwap">${t("swap")}</button>
+      <button class="btn" id="doSell">${t("sell")}</button>
+    </div>
+  </div>`;
+  $("#closeM").onclick = () => $("#modal").className = "market";
+  $("#doC").onclick = () => { state.plan.cap = pid; savePlan(); $("#modal").className="market"; render(); };
+  $("#doV").onclick = () => { state.plan.vice = pid; savePlan(); $("#modal").className="market"; render(); };
+  $("#doSwap").onclick = () => {
+    if (state.swapFrom == null) { state.swapFrom = pid; $("#modal").className="market"; }
+    else {
+      const a = state.plan.picks.indexOf(state.swapFrom), b = state.plan.picks.indexOf(pid);
+      if (a>=0 && b>=0) { const tmp=state.plan.picks[a]; state.plan.picks[a]=state.plan.picks[b]; state.plan.picks[b]=tmp; }
+      state.swapFrom = null; savePlan(); $("#modal").className="market"; render();
+    }
+  };
+  $("#doSell").onclick = () => openMarket(pid, sell, p.type);
+}
+
+function openMarket(outId, sell, pos) {
+  const snap = state.planner;
+  const plan = state.plan;
+  const owned = new Set(plan.picks);
+  const list = Object.values(snap.players)
+    .filter(p => p.type === pos && !owned.has(p.id))
+    .filter(p => (p.cost - sell) <= plan.bank)
+    .filter(p => teamCount(plan.picks.filter(id => id !== outId), snap.players, p.team) < 3)
+    .sort((a,b) => b.cost - a.cost || String(b.name).localeCompare(a.name));
+  $("#modal").className = "market open";
+  $("#modal").innerHTML = `<div class="market-card pad">
+    <div class="row" style="justify-content:space-between"><h3>${t("market")} · ${POS[pos]}</h3><button class="icon-btn" id="closeM">✕</button></div>
+    <input id="mSearch" placeholder="Search" style="width:100%;margin:.5rem 0;padding:.5rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg)" />
+    <div class="player-list" id="mList">${list.map(p => `<button class="btn" data-in="${p.id}">${p.name} · ${p.team_short} · ${money(p.cost)} · ${p.points||0}pts</button>`).join("")}</div>
+  </div>`;
+  $("#closeM").onclick = () => $("#modal").className = "market";
+  const filter = () => {
+    const q = ($("#mSearch").value || "").toLowerCase();
+    document.querySelectorAll("#mList [data-in]").forEach(b => {
+      b.style.display = b.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  };
+  $("#mSearch").oninput = filter;
+  document.querySelectorAll("#mList [data-in]").forEach(b => b.onclick = () => {
+    const inId = Number(b.dataset.in);
+    const inn = snap.players[inId] || snap.players[String(inId)];
+    const idx = plan.picks.indexOf(outId);
+    if (idx < 0) return;
+    plan.bank = plan.bank + sellPrice(snap.players[outId]?.cost || snap.players[String(outId)].cost, Number((plan.bought||{})[outId] || (plan.bought||{})[String(outId)] || snap.players[outId]?.cost || snap.players[String(outId)].cost)) - inn.cost;
+    plan.picks[idx] = inId;
+    plan.bought[inId] = inn.cost;
+    delete plan.bought[outId];
+    plan.transfers.push([outId, inId]);
+    if (plan.cap === outId) plan.cap = inId;
+    if (plan.vice === outId) plan.vice = inId;
+    savePlan(); $("#modal").className = "market"; render();
+  });
+}
+
+$("#btnLang").onclick = () => {
+  state.lang = state.lang === "en" ? "ar" : "en";
+  localStorage.setItem(LANG_KEY, state.lang);
+  render();
+};
+$("#btnTheme").onclick = () => {
+  const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, next);
+  applyChrome();
+};
+$("#btnId").onclick = () => { state.id = null; localStorage.removeItem(ID_KEY); render(); };
+document.querySelectorAll("#tabs .tab").forEach(btn => btn.onclick = () => {
+  if (btn.hidden) return;
+  state.tab = btn.dataset.tab;
+  if (state.tab === "leagues" && state.leagueRows.length === 0 && state.leagueId) startLeague(state.leagueId);
+  else render();
+});
+
+(function init() {
+  if (localStorage.getItem(THEME_KEY) == null) localStorage.setItem(THEME_KEY, "dark");
+  const q = new URLSearchParams(location.search).get("id");
+  if (q && /^\d+$/.test(q)) state.id = Number(q);
+  state.tab = "leagues";
+  applyChrome();
+  render();
+  if (state.id) loadRank();
+})();
+</script>
+</body>
+</html>

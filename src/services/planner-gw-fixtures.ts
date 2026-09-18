@@ -1,5 +1,5 @@
 /**
- * This-GW fixture list: fixtures_names + kickoffs (same-origin JSON + runtime FPL) +
+ * This-GW fixture list: fixtures_names + kickoffs from livefpl.us +
  * per-side xEO + FDR-coloured team names.
  */
 
@@ -35,8 +35,7 @@ export interface KickoffsFile {
 
 const LS_KEY = 'planner_fpl_kickoffs_v3';
 const TTL_MS = 6 * 60 * 60 * 1000;
-const FPL_FIXTURES_URL = 'https://fantasy.premierleague.com/api/fixtures/';
-const FPL_BOOTSTRAP_URL = 'https://fantasy.premierleague.com/api/bootstrap-static/';
+const KICKOFFS_URL = 'https://livefpl.us/fixture-kickoffs.json';
 
 let kickoffsCache: KickoffsFile | null = null;
 let kickoffsPromise: Promise<KickoffsFile> | null = null;
@@ -80,61 +79,6 @@ async function fetchJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-/** Try same-origin / vite-proxy / FPL / CORS proxies in order. */
-async function fetchJsonCors(url: string): Promise<unknown> {
-  const candidates: string[] = [];
-  // Dev vite proxy (see vite.config.ts)
-  if (url.startsWith('https://fantasy.premierleague.com/api/')) {
-    candidates.push(url.replace('https://fantasy.premierleague.com/api/', '/fpl-api/'));
-  }
-  candidates.push(url);
-  candidates.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
-  candidates.push(`https://corsproxy.io/?${encodeURIComponent(url)}`);
-
-  let lastErr: unknown;
-  for (const candidate of candidates) {
-    try {
-      return await fetchJson(candidate);
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  throw lastErr || new Error('kickoff fetch failed');
-}
-
-function buildFromFpl(
-  fixtures: Array<{
-    event?: number | null;
-    team_h?: number;
-    team_a?: number;
-    kickoff_time?: string | null;
-  }>,
-  idToName: Record<number, string> = {}
-): KickoffsFile {
-  const byGw: NonNullable<KickoffsFile['byGw']> = {};
-  for (const f of fixtures) {
-    const gw = Number(f.event);
-    const homeId = Number(f.team_h);
-    const awayId = Number(f.team_a);
-    if (!Number.isFinite(gw) || gw < 1 || !homeId || !awayId) continue;
-    (byGw[String(gw)] ||= []).push({
-      homeId,
-      awayId,
-      home: idToName[homeId] || '',
-      away: idToName[awayId] || '',
-      kickoff: f.kickoff_time || null,
-    });
-  }
-  for (const gw of Object.keys(byGw)) {
-    byGw[gw].sort((a, b) => {
-      const ta = a.kickoff ? Date.parse(a.kickoff) : 0;
-      const tb = b.kickoff ? Date.parse(b.kickoff) : 0;
-      return ta - tb || a.homeId - b.homeId;
-    });
-  }
-  return { updatedAt: new Date().toISOString(), byGw };
-}
-
 export function teamIdToNameMap(
   teamNameByPid: Record<string | number, string> | null | undefined,
   teamNums: Record<string | number, number> | null | undefined
@@ -149,67 +93,38 @@ export function teamIdToNameMap(
   return out;
 }
 
-async function loadSameOriginKickoffs(): Promise<KickoffsFile | null> {
+async function loadHostedKickoffs(): Promise<KickoffsFile | null> {
   try {
-    const data = (await fetchJson('/fixture-kickoffs.json')) as KickoffsFile;
+    const data = (await fetchJson(KICKOFFS_URL)) as KickoffsFile;
     return isUseful(data) ? data : null;
   } catch {
     return null;
   }
 }
 
-async function loadLiveFplKickoffs(): Promise<KickoffsFile | null> {
-  try {
-    const [fixtures, boot] = await Promise.all([
-      fetchJsonCors(FPL_FIXTURES_URL) as Promise<
-        Array<{ event?: number | null; team_h?: number; team_a?: number; kickoff_time?: string | null }>
-      >,
-      fetchJsonCors(FPL_BOOTSTRAP_URL) as Promise<{ teams?: Array<{ id: number; name: string }> }>,
-    ]);
-    if (!Array.isArray(fixtures) || !fixtures.length) return null;
-    const idToName = Object.fromEntries((boot.teams || []).map((t) => [Number(t.id), String(t.name)]));
-    const data = buildFromFpl(fixtures, idToName);
-    return isUseful(data) ? data : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Prefer same-origin /fixture-kickoffs.json first (always works when deployed;
- * FPL API is CORS-blocked in browsers). Optionally refresh from live FPL and
- * call onUpdate when fresher data arrives.
- */
+/** Load kickoffs only from https://livefpl.us/fixture-kickoffs.json */
 export async function loadFixtureKickoffs(
   onUpdate?: (data: KickoffsFile) => void
 ): Promise<KickoffsFile> {
   if (isUseful(kickoffsCache)) {
-    void refreshLiveKickoffs(onUpdate);
+    void refreshHostedKickoffs(onUpdate);
     return kickoffsCache!;
   }
 
   const fromLs = readLsCache();
   if (fromLs) {
     kickoffsCache = fromLs;
-    void refreshLiveKickoffs(onUpdate);
+    void refreshHostedKickoffs(onUpdate);
     return fromLs;
   }
 
   if (!kickoffsPromise) {
     kickoffsPromise = (async () => {
-      // Same-origin first — reliable, no CORS
-      const sameOrigin = await loadSameOriginKickoffs();
-      if (sameOrigin) {
-        writeLsCache(sameOrigin);
-        kickoffsCache = sameOrigin;
-        void refreshLiveKickoffs(onUpdate);
-        return sameOrigin;
-      }
-      const live = await loadLiveFplKickoffs();
-      if (live) {
-        writeLsCache(live);
-        kickoffsCache = live;
-        return live;
+      const hosted = await loadHostedKickoffs();
+      if (hosted) {
+        writeLsCache(hosted);
+        kickoffsCache = hosted;
+        return hosted;
       }
       return { byGw: {} };
     })().finally(() => {
@@ -219,13 +134,13 @@ export async function loadFixtureKickoffs(
   return kickoffsPromise;
 }
 
-async function refreshLiveKickoffs(onUpdate?: (data: KickoffsFile) => void) {
+async function refreshHostedKickoffs(onUpdate?: (data: KickoffsFile) => void) {
   try {
-    const live = await loadLiveFplKickoffs();
-    if (!live) return;
-    writeLsCache(live);
-    kickoffsCache = live;
-    onUpdate?.(live);
+    const hosted = await loadHostedKickoffs();
+    if (!hosted) return;
+    writeLsCache(hosted);
+    kickoffsCache = hosted;
+    onUpdate?.(hosted);
   } catch {
     /* ignore */
   }

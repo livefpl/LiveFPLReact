@@ -24,6 +24,12 @@ interface Props {
   predictedEos: Record<string, number> | null | undefined;
   teamNameByPid: Record<string | number, string> | null | undefined;
   teamNums: Record<string | number, number> | null | undefined;
+  canPrev?: boolean;
+  canNext?: boolean;
+  onPrev?: () => void;
+  onNext?: () => void;
+  /** Open team xEO list when a side / collective EO is clicked */
+  onTeamClick?: (teamName: string) => void;
   className?: string;
 }
 
@@ -42,19 +48,24 @@ function FdrTeamName({
   label,
   getColor,
   align,
+  onClick,
 }: {
   name: string;
   label: string | null;
   getColor: Props['getColor'];
   align: 'left' | 'right';
+  onClick?: () => void;
 }) {
   const c = label ? getColor(label) : null;
+  const Comp = onClick ? 'button' : 'span';
   return (
-    <span
+    <Comp
+      {...(onClick ? { type: 'button' as const, onClick } : {})}
       className={cn(
         'block truncate text-[11px] sm:text-[12px] leading-tight rounded-sm px-1 py-0.5 max-w-full',
         align === 'right' ? 'text-right' : 'text-left',
-        !c && 'font-normal text-foreground'
+        !c && 'font-normal text-foreground',
+        onClick && 'cursor-pointer hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
       )}
       style={
         c
@@ -64,7 +75,7 @@ function FdrTeamName({
       title={c ? `FDR ${c.d}` : name}
     >
       {name}
-    </span>
+    </Comp>
   );
 }
 
@@ -72,27 +83,46 @@ function FixtureRow({
   row,
   predictedEos,
   getColor,
+  onTeamClick,
 }: {
   row: GwFixtureRow;
   predictedEos: Props['predictedEos'];
   getColor: Props['getColor'];
+  onTeamClick?: (teamName: string) => void;
 }) {
+  const clickHome = onTeamClick && predictedEos ? () => onTeamClick(row.home) : undefined;
+  const clickAway = onTeamClick && predictedEos ? () => onTeamClick(row.away) : undefined;
+
   return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 py-2.5 border-b border-border/60 last:border-0">
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-1.5 py-1.5 border-b border-border/60 last:border-0">
       {/* Home */}
       <div className="min-w-0 flex flex-col items-end gap-0.5">
         <div className="flex items-center justify-end gap-1.5 min-w-0 w-full">
-          <FdrTeamName name={row.home} label={row.homeFdrLabel} getColor={getColor} align="right" />
+          <FdrTeamName
+            name={row.home}
+            label={row.homeFdrLabel}
+            getColor={getColor}
+            align="right"
+            onClick={clickHome}
+          />
           <img
             src={clubCrestUri(row.homeId)}
             alt=""
-            className="h-5 w-5 object-contain shrink-0"
+            className={cn('h-5 w-5 object-contain shrink-0', clickHome && 'cursor-pointer')}
+            onClick={clickHome}
           />
         </div>
         {predictedEos && (
-          <span className="text-[9px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400 pr-6">
+          <button
+            type="button"
+            className={cn(
+              'text-[9px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400 pr-6',
+              clickHome && 'cursor-pointer hover:underline'
+            )}
+            onClick={clickHome}
+          >
             {formatXEoPct(row.homeXEoFrac)}
-          </span>
+          </button>
         )}
       </div>
 
@@ -107,14 +137,28 @@ function FixtureRow({
           <img
             src={clubCrestUri(row.awayId)}
             alt=""
-            className="h-5 w-5 object-contain shrink-0"
+            className={cn('h-5 w-5 object-contain shrink-0', clickAway && 'cursor-pointer')}
+            onClick={clickAway}
           />
-          <FdrTeamName name={row.away} label={row.awayFdrLabel} getColor={getColor} align="left" />
+          <FdrTeamName
+            name={row.away}
+            label={row.awayFdrLabel}
+            getColor={getColor}
+            align="left"
+            onClick={clickAway}
+          />
         </div>
         {predictedEos && (
-          <span className="text-[9px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400 pl-6">
+          <button
+            type="button"
+            className={cn(
+              'text-[9px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400 pl-6',
+              clickAway && 'cursor-pointer hover:underline'
+            )}
+            onClick={clickAway}
+          >
             {formatXEoPct(row.awayXEoFrac)}
-          </span>
+          </button>
         )}
       </div>
     </div>
@@ -129,6 +173,11 @@ export function GwFixturesPanel({
   predictedEos,
   teamNameByPid,
   teamNums,
+  canPrev = false,
+  canNext = false,
+  onPrev,
+  onNext,
+  onTeamClick,
   className,
 }: Props) {
   const { t } = useLanguage();
@@ -180,7 +229,7 @@ export function GwFixturesPanel({
   return (
     <div
       className={cn(
-        'rounded-xl border bg-card flex flex-col min-h-0 overflow-hidden',
+        'rounded-xl border bg-card flex flex-col',
         className
       )}
     >
@@ -202,42 +251,51 @@ export function GwFixturesPanel({
         </select>
       </div>
 
+      {(onPrev || onNext) && (
+        <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 border-b">
+          <button
+            type="button"
+            className="flex-1 h-7 rounded-md border bg-background text-[10px] font-semibold disabled:opacity-40"
+            disabled={!canPrev}
+            onClick={onPrev}
+          >
+            {t('planner.previous')}
+          </button>
+          <button
+            type="button"
+            className="flex-1 h-7 rounded-md border bg-background text-[10px] font-semibold disabled:opacity-40"
+            disabled={!canNext}
+            onClick={onNext}
+          >
+            {t('planner.next')}
+          </button>
+        </div>
+      )}
+
       {!rows.length ? (
         <p className="px-3 py-6 text-center text-xs text-muted-foreground">
           {t('planner.noGwFixtures')}
         </p>
       ) : (
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pb-2">
+        <div className="px-2 pb-2">
           {groups.map((g) => (
-            <div key={g.dateKey} className="pt-2 first:pt-1">
+            <div key={g.dateKey} className="pt-1.5 first:pt-1">
               {g.dateLabel ? (
-                <div className="grid grid-cols-[5.5rem_1fr] gap-1 items-start">
-                  <p className="pt-2.5 text-[11px] font-bold text-foreground/90 whitespace-nowrap">
-                    {g.dateLabel}
-                  </p>
-                  <div className="min-w-0">
-                    {g.rows.map((row) => (
-                      <FixtureRow
-                        key={row.id}
-                        row={row}
-                        predictedEos={predictedEos}
-                        getColor={getColor}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="min-w-0">
-                  {g.rows.map((row) => (
-                    <FixtureRow
-                      key={row.id}
-                      row={row}
-                      predictedEos={predictedEos}
-                      getColor={getColor}
-                    />
-                  ))}
-                </div>
-              )}
+                <p className="px-0.5 pb-0.5 text-[11px] font-bold text-foreground/90">
+                  {g.dateLabel}
+                </p>
+              ) : null}
+              <div className="min-w-0">
+                {g.rows.map((row) => (
+                  <FixtureRow
+                    key={row.id}
+                    row={row}
+                    predictedEos={predictedEos}
+                    getColor={getColor}
+                    onTeamClick={onTeamClick}
+                  />
+                ))}
+              </div>
             </div>
           ))}
         </div>

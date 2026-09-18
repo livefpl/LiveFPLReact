@@ -8,6 +8,13 @@ import { getPlayerName, getPlayerClubId, getPlayerPosition, TEAM_ID_TO_NAME, TEA
 import { processEventsDistilled } from './fpl-live-data';
 import { processThreats, type UnifiedThreat } from './threats-processor';
 import { parseEventsFromExplaind, getExplainBreakdown } from '@/lib/parse-player-events';
+import {
+  isNA,
+  toSafeNumber,
+  toSafeAvgString,
+  toSafeFixtureStr,
+  isOwnershipMapReady,
+} from '@/lib/dct-normalize';
 
 // Convert status code to player status
 function convertStatus(statusCode: string): Player['status'] {
@@ -118,9 +125,27 @@ export function transformFlaskDCTToFPLData(
   const dctCalc = dct.calcplayerptsd && Object.keys(dct.calcplayerptsd).length > 0 ? dct.calcplayerptsd : null;
   const liveCalc = liveData?.calcPoints && Object.keys(liveData.calcPoints).length > 0 ? liveData.calcPoints : null;
   const calcPts = (dctCalc ?? liveCalc ?? {}) as Record<string, number>;
+
+  // Coerce placeholder "NA" / bad types at the boundary (do not assume backend stops sending them)
+  const templatePct = toSafeNumber(dct.template, 0);
+  const capT = toSafeNumber(dct.cap_t, 0);
+  const capE = toSafeNumber(dct.cap_e ?? dct.cap_t, 0);
+  const capO = toSafeNumber(dct.cap_o, 0);
+  const capPts = toSafeNumber(dct.cap_pts, 0);
+  const avgT = toSafeAvgString(dct.t);
+  const avgT2 = toSafeAvgString(dct.t2);
+  const avgE = dct.e != null && !isNA(dct.e) ? toSafeAvgString(dct.e) : undefined;
+  const gamesPlayedStr = toSafeFixtureStr(dct.games_played);
+  const fptStr = toSafeFixtureStr(dct.fpt);
+  const fpoStr = toSafeFixtureStr(dct.fpo);
+  const fpeStr = toSafeFixtureStr(dct.fpe);
+  const localReady = isOwnershipMapReady(local);
+  const top10kReady = isOwnershipMapReady(top10k);
+  const ownershipReady = localReady || top10kReady;
   
   // Extract captain from eo array
-  const captainId = dct.eo[dct.eo.length - 1];
+  const eoList = Array.isArray(dct.eo) ? dct.eo : [];
+  const captainId = eoList[eoList.length - 1];
   const viceId = dct.vice;
   
   // Detect active chip
@@ -130,7 +155,7 @@ export function transformFlaskDCTToFPLData(
   // Get unique starting player IDs
   // For bench boost: all 15 players are starters (benchzz is empty)
   // For normal/TC: first 11 unique IDs are starters
-  const uniqueEoIds = [...new Set(dct.eo)];
+  const uniqueEoIds = [...new Set(eoList)];
   const startingIds = isBenchBoost ? uniqueEoIds : uniqueEoIds.slice(0, 11);
 
   // Build live fixture counts per team (so we can treat "live" as "played" when match is done)
@@ -160,7 +185,7 @@ export function transformFlaskDCTToFPLData(
   const forwards: Player[] = [];
   const bench: Player[] = [];
   
-  const allPlayerIds = [...startingIds, ...dct.benchzz];
+  const allPlayerIds = [...startingIds, ...(dct.benchzz || [])];
   const autoIds = dct.auto || [];
   const removedIds = dct.removed || [];
   
@@ -174,12 +199,12 @@ export function transformFlaskDCTToFPLData(
     const name = getPlayerName(playerId, playerNames);
     const clubId = getPlayerClubId(playerId, teams);
     const position = getPlayerPosition(playerId, types);
-     const points = calcPts[String(playerId)] || dct.calcplayerptsd[String(playerId)] || 0;
-    const statusCode = dct.status[String(playerId)] || 'd';
+     const points = calcPts[String(playerId)] || dct.calcplayerptsd?.[String(playerId)] || 0;
+    const statusCode = dct.status?.[String(playerId)] || 'd';
     
-    const localOwnership = local[String(playerId)] || 0;
-    const top10kOwnership = top10k[String(playerId)] || 0;
-    const eliteOwnership = elite[String(playerId)] || 0;
+    const localOwnership = localReady ? (local[String(playerId)] || 0) : 0;
+    const top10kOwnership = top10kReady ? (top10k[String(playerId)] || 0) : 0;
+    const eliteOwnership = isOwnershipMapReady(elite) ? (elite[String(playerId)] || 0) : 0;
 
     // EO is normalized to 0-3 scale at source (FPLDataContext); * 100 for display %
     
@@ -189,9 +214,9 @@ export function transformFlaskDCTToFPLData(
     if (playerId === captainId && statusCode !== 'm') {
       myMul = isTC ? 3 : 2;
     }
-    const impactPct = (myMul - localOwnership) * 100; // e.g., (0 - 0.232) * 100 = -23.2
-    const onePt = dct.one_pt ?? 11000;
-    const effectivePts = (myMul - localOwnership) * points;
+    const impactPct = localReady ? (myMul - localOwnership) * 100 : 0;
+    const onePt = toSafeNumber(dct.one_pt, 11000);
+    const effectivePts = localReady ? (myMul - localOwnership) * points : 0;
     const ranksGained = Math.round(effectivePts * onePt);
 
     const impact: PlayerImpact = {
@@ -215,12 +240,12 @@ export function transformFlaskDCTToFPLData(
         elite: eliteOwnership * 100,
         overall: localOwnership * 100, // backward compat
       },
-      isDifferential: impactPct >= 75, // >= 75% positive impact
+      isDifferential: localReady && impactPct >= 75, // avoid mega-diffs when EO missing
       isCaptain: playerId === captainId,
       isViceCaptain: playerId === viceId,
-      emoji: (isAutosubIn || isAutosubOut) ? '🔃' : calculateEmoji(playerId, points, statusCode, impactPct, true, isBench),
-      events: parseEvents(dct.explaind[String(playerId)]),
-      eventsBreakdown: getBreakdown(dct.explaind[String(playerId)]),
+      emoji: (isAutosubIn || isAutosubOut) ? '🔃' : (localReady ? calculateEmoji(playerId, points, statusCode, impactPct, true, isBench) : ''),
+      events: parseEvents(dct.explaind?.[String(playerId)]),
+      eventsBreakdown: getBreakdown(dct.explaind?.[String(playerId)]),
       impact,
       priceProgress: getPriceProgress(String(playerId)),
     };
@@ -239,11 +264,12 @@ export function transformFlaskDCTToFPLData(
   }
   
   // Calculate differentials and threats using impact = (myMul - EO) * 100
+  // Skip entirely when EO maps are empty — eo=0 would make every starter look like a mega differential
   const differentials: DifferentialPlayer[] = [];
   const threats: DifferentialPlayer[] = [];
   
   // Set of player IDs in your team (starting + bench)
-  const yourPlayerIds = new Set([...startingIds, ...dct.benchzz].map(String));
+  const yourPlayerIds = new Set([...startingIds, ...(dct.benchzz || [])].map(String));
   
   // Build multiplier map for all your players
   const yourMuls = new Map<number, number>();
@@ -253,10 +279,11 @@ export function transformFlaskDCTToFPLData(
     if (pid === captainId) mul = isTC ? 3 : 2;
     yourMuls.set(pid, mul);
   }
-  for (const pid of dct.benchzz) {
+  for (const pid of dct.benchzz || []) {
     yourMuls.set(pid, 0); // Benched = 0 multiplier
   }
   
+  if (localReady) {
   // Process your starting players for differentials (only starters can be differentials)
   for (const playerId of startingIds) {
     const eo = local[String(playerId)] || 0;
@@ -264,8 +291,8 @@ export function transformFlaskDCTToFPLData(
     const impactPct = (myMul - eo) * 100; // e.g., (2 - 0.5) * 100 = +150%
     
     if (impactPct >= 75) {
-      const points = calcPts[String(playerId)] || dct.calcplayerptsd[String(playerId)] || 0;
-      const statusCode = dct.status[String(playerId)] || 'd';
+      const points = calcPts[String(playerId)] || dct.calcplayerptsd?.[String(playerId)] || 0;
+      const statusCode = dct.status?.[String(playerId)] || 'd';
       
       differentials.push({
         name: getPlayerName(playerId, playerNames),
@@ -289,8 +316,8 @@ export function transformFlaskDCTToFPLData(
     if (eo < 0.05) continue; // Skip low ownership players
 
     const pid = parseInt(pidStr);
-    const points = calcPts[pidStr] || dct.calcplayerptsd[pidStr] || 0;
-    const statusCode = dct.status[pidStr] || 'd';
+    const points = calcPts[pidStr] || dct.calcplayerptsd?.[pidStr] || 0;
+    const statusCode = dct.status?.[pidStr] || 'd';
 
     const impactPct = (0 - eo) * 100;
 
@@ -316,8 +343,8 @@ export function transformFlaskDCTToFPLData(
     // Only include owned players that are actually hurting you by this definition
     if (impactPct >= 0) continue;
 
-    const points = calcPts[pidStr] || dct.calcplayerptsd[pidStr] || 0;
-    const statusCode = dct.status[pidStr] || 'd';
+    const points = calcPts[pidStr] || dct.calcplayerptsd?.[pidStr] || 0;
+    const statusCode = dct.status?.[pidStr] || 'd';
     const isBenched = myMul === 0;
 
     threats.push({
@@ -334,11 +361,14 @@ export function transformFlaskDCTToFPLData(
   // Sort by impact (differentials: highest positive first, threats: most negative first)
   differentials.sort((a, b) => b.impact - a.impact);
   threats.sort((a, b) => a.impact - b.impact); // Most dangerous first (most negative)
+  }
   
-  // Parse averages from string format "42.43 (-0.20) = 42.23"
+  // Parse averages from string format "42.43 (-0.20) = 42.23" (also handles "NA")
   const parseAvg = (str: string): number => {
+    if (!str || isNA(str)) return 0;
     const parts = str.split('=');
-    return parseFloat(parts[parts.length - 1].trim()) || 0;
+    const n = parseFloat(parts[parts.length - 1].trim());
+    return Number.isFinite(n) ? n : 0;
   };
 
   // --- Build events early so we can compute rank scale factor (interpolate to actual rank change)
@@ -414,16 +444,21 @@ export function transformFlaskDCTToFPLData(
     if (!a || !b || a.points == null || b.points == null || a.points <= b.points) return onePt;
     const deltaRank = b.rank - a.rank;
     const deltaPoints = a.points - b.points;
-    if (deltaPoints <= 0) return onePt;
-    return Math.round(deltaRank / deltaPoints) || onePt;
+    if (deltaPoints <= 0 || deltaRank <= 0) return onePt;
+    const computed = Math.round(deltaRank / deltaPoints);
+    // Negative/zero would flip event & killer signs for a subset of managers — fall back
+    return computed > 0 ? computed : onePt;
   })();
 
   /** When false, use one_pt from nearest milestone; when true, use interpolation (scale to actual rank change). */
   const USE_RANK_INTERPOLATION = false;
   const effectiveOnePt = USE_RANK_INTERPOLATION ? scaledOnePt : onePtFromMilestone;
   const eventScale = USE_RANK_INTERPOLATION ? rankScaleFactor : onePtFromMilestone / onePt;
+  // Guard: never apply a negative/zero scale (inverts gains↔losses and killer selection)
+  const safeEventScale =
+    Number.isFinite(eventScale) && eventScale > 0 ? eventScale : 1;
   for (const e of processedFeedEvents) {
-    e.rankImpact = Math.round(eventScale * e.rankImpact);
+    e.rankImpact = Math.round(safeEventScale * e.rankImpact);
   }
 
   // Calculate rank details with star/flop/killer (use effective one_pt: milestone or interpolated)
@@ -453,8 +488,11 @@ export function transformFlaskDCTToFPLData(
 
   // Flop: lowest scorer among starters already involved in the GW (`d`, `m`, or live `l`). Exclude `y` and missing keys.
   // UI `status` can be wrong when `dct.status[id]` is missing (defaults to 'd' in the player loop) — raw codes avoid that for `y`.
+  // Flop must be a genuine dud: at most 5 raw GW points (no 6+ pt "flops").
+  const FLOP_MAX_RAW_PTS = 5;
   const flopEligible = (p: (typeof playerGains)[0]) =>
-    p.rawDctStatus === 'd' || p.rawDctStatus === 'm' || p.rawDctStatus === 'l';
+    (p.rawDctStatus === 'd' || p.rawDctStatus === 'm' || p.rawDctStatus === 'l') &&
+    p.rawPts <= FLOP_MAX_RAW_PTS;
   const playedPlayers = playerGains.filter(flopEligible);
   const playedExcludingStar = playedPlayers.filter((p) => p.id !== starPlayer.id);
 
@@ -548,9 +586,9 @@ export function transformFlaskDCTToFPLData(
     benched: benchedPoints,
     transferCost: Math.abs(dct.scores[1]),
     gwRank: dct.GWrank || -1,
-    top10kAvg: parseAvg(dct.t),
-    eliteAvg: dct.e ? parseAvg(dct.e) : 0,
-    overallAvg: parseAvg(dct.t2),
+    top10kAvg: parseAvg(avgT),
+    eliteAvg: avgE ? parseAvg(avgE) : 0,
+    overallAvg: parseAvg(avgT2),
     pointsGained: typeof dct.safety_score === 'number' 
       ? dct.scores[2] + dct.bench - dct.safety_score 
       : 0,
@@ -688,12 +726,12 @@ export function transformFlaskDCTToFPLData(
     
     captainStatus: {
       name: getPlayerName(captainId, playerNames),
-      points: (calcPts[String(captainId)] ?? dct.calcplayerptsd[String(captainId)] ?? 0) * (isTC ? 3 : 2),
-      status: convertStatus(dct.status[String(captainId)] || 'd'),
+      points: (calcPts[String(captainId)] ?? dct.calcplayerptsd?.[String(captainId)] ?? 0) * (isTC ? 3 : 2),
+      status: convertStatus(dct.status?.[String(captainId)] || 'd'),
       clubId: getPlayerClubId(captainId, teams),
-      vsTop10k: dct.cap_t,
-      vsElite: dct.cap_e ?? dct.cap_t,
-      vsOverall: (() => { const n = typeof dct.cap_o === 'number' ? dct.cap_o : (typeof dct.cap_o === 'string' ? parseFloat(dct.cap_o) : NaN); return Number.isFinite(n) ? n : undefined; })(),
+      vsTop10k: capT,
+      vsElite: capE,
+      vsOverall: Number.isFinite(capO) ? capO : undefined,
     },
     
     playStatus: (() => {
@@ -717,8 +755,8 @@ export function transformFlaskDCTToFPLData(
       // User's inPlay / toPlay: from same source as comparison table "Players" row (dct.games_played e.g. "7/12" => 5 to play)
       let inPlay = 0;
       let toPlay = 0;
-      if (dct.games_played) {
-        const gpParts = String(dct.games_played).split('/');
+      if (dct.games_played && !isNA(dct.games_played)) {
+        const gpParts = gamesPlayedStr.split('/');
         if (gpParts.length === 2) {
           const played = parseFloat(gpParts[0]) || 0;
           const total = parseFloat(gpParts[1]) || 0;
@@ -770,9 +808,9 @@ export function transformFlaskDCTToFPLData(
         const n = parseFloat(String(fStr));
         return Number.isFinite(n) ? Math.max(0, n) : 0;
       };
-      const toPlayTop10k = parseRemainingFromTable(dct.fpt);
-      const toPlayElite = parseRemainingFromTable(dct.fpe);
-      const toPlayOverall = parseRemainingFromTable(dct.fpo);
+      const toPlayTop10k = parseRemainingFromTable(fptStr);
+      const toPlayElite = parseRemainingFromTable(fpeStr);
+      const toPlayOverall = parseRemainingFromTable(fpoStr);
 
       return {
         inPlay,
@@ -783,10 +821,10 @@ export function transformFlaskDCTToFPLData(
         toPlayElite,
         inPlayOverall,
         toPlayOverall,
-        templateMatch: dct.template,
-        templateRating: dct.template > 80 ? 'Very Template' 
-          : dct.template > 70 ? 'Moderately Template'
-          : dct.template > 50 ? 'Moderately Differential'
+        templateMatch: templatePct,
+        templateRating: templatePct > 80 ? 'Very Template' 
+          : templatePct > 70 ? 'Moderately Template'
+          : templatePct > 50 ? 'Moderately Differential'
           : 'Very Differential',
       };
     })(),
@@ -802,18 +840,20 @@ export function transformFlaskDCTToFPLData(
     
     differentials,
     threats,
+    /** False until Top10k/local EO maps have real values — UI should hide mega-diff claims */
+    ownershipReady,
     
-    // Unified threats - single source of truth
-    unifiedThreats: processThreats({
+    // Unified threats - single source of truth (empty when EO not ready)
+    unifiedThreats: ownershipReady ? processThreats({
       dct,
       players: playerNames,
       teams,
       types,
-      local,
-      top10k,
+      local: localReady ? local : {},
+      top10k: top10kReady ? top10k : {},
       calcPoints: calcPts,
       predictions,
-    }),
+    }) : [],
     
     matches: matchesFromGames,
     events: processedFeedEvents,
@@ -886,30 +926,32 @@ export function transformFlaskDCTToFPLData(
     teamComparison: (() => {
       // Extract net score from string (e.g. "44.06 (-0.31) = 43.75" -> "43.75", "39.44" -> "39.44")
       const netScore = (s: string): string => {
-        if (!s) return '';
+        if (!s || isNA(s)) return '0';
         const eq = s.indexOf(' = ');
         if (eq >= 0) return s.slice(eq + 3).trim();
         const m = s.match(/[\d.]+/);
-        return m ? m[0] : s;
+        return m ? m[0] : '0';
       };
+      const buds = Array.isArray(dct.buds) ? dct.buds : [];
       return [
         {
           stat: 'Score',
-          yourTeam: String(dct.scores[2] + dct.bench),
-          top10k: netScore(String(dct.t)),
-          overall: netScore(String(dct.t2)),
-          legendary: netScore(String(dct.e || '')),
+          yourTeam: String((dct.scores?.[2] ?? 0) + (dct.bench ?? 0)),
+          top10k: netScore(avgT),
+          overall: netScore(avgT2),
+          legendary: netScore(avgE || ''),
         },
         {
           stat: 'Players',
-          yourTeam: dct.games_played,
-          top10k: dct.fpt,
-          overall: dct.fpo,
-          legendary: dct.fpe,
+          yourTeam: gamesPlayedStr,
+          top10k: fptStr,
+          overall: fpoStr,
+          legendary: fpeStr,
         },
         (() => {
           // buds from API are "£56.5/£83" = to play (remaining) / total; show "Budget played so far" as played/total = (total - remaining)/total
           const budgetPlayedSoFar = (v: string | number | undefined): string => {
+            if (isNA(v)) return '£0.0';
             if (typeof v === 'string' && v.includes('/')) {
               const parts = v.split('/').map((s) => parseFloat(s.replace(/^£\s*/, '').trim()));
               const remaining = Number.isFinite(parts[0]) ? parts[0] : 0;
@@ -922,18 +964,18 @@ export function transformFlaskDCTToFPLData(
           };
           return {
             stat: 'comparison.budgetPlayedSoFar',
-            yourTeam: budgetPlayedSoFar(dct.buds[0]),
-            top10k: budgetPlayedSoFar(dct.buds[1]),
-            overall: budgetPlayedSoFar(dct.buds[2]),
-            legendary: budgetPlayedSoFar(dct.buds[3]),
+            yourTeam: budgetPlayedSoFar(buds[0]),
+            top10k: budgetPlayedSoFar(buds[1]),
+            overall: budgetPlayedSoFar(buds[2]),
+            legendary: budgetPlayedSoFar(buds[3]),
           };
         })(),
         {
           stat: '(c) pts',
-          yourTeam: dct.cap_pts,
-          top10k: dct.cap_t,
-          overall: dct.cap_o,
-          legendary: dct.cap_e,
+          yourTeam: capPts,
+          top10k: capT,
+          overall: capO,
+          legendary: capE,
         },
         // Autosubs row: only when autosubs not yet finalized (!aut)
         // Your autosub increase = sum of points from auto array; benchmarks = a_t, a_o, a_e
@@ -1110,25 +1152,29 @@ export function transformFlaskDCTToFPLData(
         ptsGain: typeof dct.safety_score === 'number' 
           ? dct.scores[2] + dct.bench - dct.safety_score 
           : 0,
-        rankChange: dct.change,
-        template: dct.template,
+        rankChange: toSafeNumber(dct.change, 0),
+        template: templatePct,
       };
     })(),
     
     teamRatings: {
-      templateRating: dct.template > 80 ? 'Very Template' 
-        : dct.template > 70 ? 'Moderately Template'
-        : dct.template > 50 ? 'Moderately Differential'
+      templateRating: templatePct > 80 ? 'Very Template' 
+        : templatePct > 70 ? 'Moderately Template'
+        : templatePct > 50 ? 'Moderately Differential'
         : 'Very Differential',
-      templatePercentage: dct.template,
+      templatePercentage: templatePct,
       positions: (() => {
         const getRelRating = (pct: number): 'Light' | 'Average' | 'Heavy' => 
           pct > 35 ? 'Heavy' : pct < 20 ? 'Light' : 'Average';
+        const r0 = toSafeNumber(dct.reliances?.[0], 0);
+        const r1 = toSafeNumber(dct.reliances?.[1], 0);
+        const r2 = toSafeNumber(dct.reliances?.[2], 0);
+        const r3 = toSafeNumber(dct.reliances?.[3], 0);
         return [
-          { position: 'GoalKeeper', rating: getRelRating(dct.reliances?.[0] || 0), percentage: dct.reliances?.[0] || 0 },
-          { position: 'Defence', rating: getRelRating(dct.reliances?.[1] || 0), percentage: dct.reliances?.[1] || 0 },
-          { position: 'Midfield', rating: getRelRating(dct.reliances?.[2] || 0), percentage: dct.reliances?.[2] || 0 },
-          { position: 'Attack', rating: getRelRating(dct.reliances?.[3] || 0), percentage: dct.reliances?.[3] || 0 },
+          { position: 'GoalKeeper', rating: getRelRating(r0), percentage: r0 },
+          { position: 'Defence', rating: getRelRating(r1), percentage: r1 },
+          { position: 'Midfield', rating: getRelRating(r2), percentage: r2 },
+          { position: 'Attack', rating: getRelRating(r3), percentage: r3 },
         ];
       })(),
     },

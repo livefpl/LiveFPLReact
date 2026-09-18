@@ -14,6 +14,8 @@ export const SNAP_FORCE_GW1_KEY = (id: string | number) => `planner_snap_force_g
 
 export const PREF_MINIS_KEY = 'planner_pref_showMinis';
 export const PREF_PRED_EO_KEY = 'planner_pref_showPredictedEo';
+/** One-shot: default both minis + xEO on (overrides old exclusive prefs). */
+export const PREF_BOTH_VISIBLE_MIGRATED = 'planner_pref_both_visible_v1';
 export const ZOOM_KEY = 'planner_zoom_v1';
 export const FDR_OVERRIDES_KEY = 'planner_fdr_overrides_v1';
 export const FDR_CUSTOM_ENABLED_KEY = 'planner_fdr_useCustom_v1';

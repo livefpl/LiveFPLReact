@@ -9,15 +9,37 @@ import {
   fetchCalcPoints,
 } from '@/services/fpl-live-data';
 import { fetchGamesFromAPI, convertApiGamesToLegacyFormat } from '@/services/games-api';
-import { decideDCTSource, saveCachedDCT, fetchVersion, consumeDctLoadForceNetwork } from '@/services/dct-cache';
+import {
+  decideDCTSource,
+  saveCachedDCT,
+  fetchVersion,
+  consumeDctLoadForceNetwork,
+  isIncompleteDCT,
+} from '@/services/dct-cache';
+import {
+  confirmGw1IdEntry,
+  isAwaitingGw1Id as readAwaitingGw1Id,
+  recordSeenCurgw,
+  setAwaitingGw1Id,
+  shouldForceIdOnGw1Flip,
+} from '@/lib/gw1-id-gate';
 
 // Constants
 const FPL_MANAGER_ID_KEY = 'fpl_manager_id';
+/** Poll interval while livedata is rebuilding post-deadline */
+const UPDATING_POLL_MS = 15_000;
 
 interface FPLDataContextValue {
   data: FPLData | null;
   isLoading: boolean;
   error: string | null;
+  /** True while version.json updating=1 or DCT is empty/incomplete */
+  isUpdating: boolean;
+  /**
+   * True when GW flipped to 1 in this browser (last seen ≠ 1) and user must
+   * re-enter FPL ID before rank data is shown. Preseason alone does not set this.
+   */
+  awaitingGw1Id: boolean;
   managerId: number | null;
   needsOnboarding: boolean;
   rawDCT: object | null;
@@ -25,6 +47,8 @@ interface FPLDataContextValue {
   loadManager: (id: number, options?: { persist?: boolean }) => Promise<void>;
   restoreStoredManager: () => Promise<void>;
   clearManagerId: () => void;
+  /** Stored ID for prefilling the GW1 re-entry form (may exist while managerId is null) */
+  storedManagerIdHint: number | null;
   staticData: {
     players: PlayersJSON;
     teams: TeamsJSON;
@@ -42,6 +66,8 @@ const defaultContextValue: FPLDataContextValue = {
   data: null,
   isLoading: false,
   error: null,
+  isUpdating: false,
+  awaitingGw1Id: false,
   managerId: null,
   needsOnboarding: true,
   rawDCT: null,
@@ -57,6 +83,7 @@ const defaultContextValue: FPLDataContextValue = {
   clearManagerId: () => {
     // no-op when provider isn't mounted
   },
+  storedManagerIdHint: null,
   staticData: null,
   flaskDCT: null,
   rawGames: [],
@@ -88,15 +115,21 @@ function removeManagerId(): void {
 }
 
 export function FPLDataProvider({ children }: FPLDataProviderProps) {
-  const [currentManagerId, setCurrentManagerId] = useState<number | null>(() => getStoredManagerId());
+  const [awaitingGw1Id, setAwaitingGw1IdState] = useState(() => readAwaitingGw1Id());
+  const [currentManagerId, setCurrentManagerId] = useState<number | null>(() =>
+    readAwaitingGw1Id() ? null : getStoredManagerId()
+  );
   const [data, setData] = useState<FPLData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [staticData, setStaticData] = useState<FPLDataContextValue['staticData']>(null);
   const [flaskDCT, setFlaskDCT] = useState<FlaskDCT | null>(null);
   const [rawDCT, setRawDCT] = useState<object | null>(null);
   const [rawGames, setRawGames] = useState<unknown[]>([]);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  /** Prefill EnterIdScreen after a failed load (corrupt/invalid ID) */
+  const [failedManagerIdHint, setFailedManagerIdHint] = useState<number | null>(null);
 
   // Determine if onboarding is needed (no stored ID)
   const needsOnboarding = currentManagerId === null && !hasLoadedOnce;
@@ -140,22 +173,81 @@ export function FPLDataProvider({ children }: FPLDataProviderProps) {
         const forceNetwork = consumeDctLoadForceNetwork();
         const decision = await decideDCTSource(targetId, { forceNetwork });
         versionGen = decision.versionGen;
+
+        // Post-deadline rebuild: API returns {} — show Updating UI, do not transform
+        if (decision.updating) {
+          setIsUpdating(true);
+          setData(null);
+          setRawDCT(null);
+          setFlaskDCT(null);
+          setError(null);
+          return;
+        }
+
         if (decision.useCache && decision.cachedDct) {
           dct = decision.cachedDct;
         } else {
           dct = await fetchDCTFromAPI(targetId);
+          if (isIncompleteDCT(dct)) {
+            setIsUpdating(true);
+            setData(null);
+            setRawDCT(dct && typeof dct === 'object' ? dct : null);
+            setFlaskDCT(null);
+            setError(null);
+            return;
+          }
           saveCachedDCT(targetId, dct, versionGen);
         }
       } catch (versionErr) {
         console.warn('[FPL] Version check failed, fetching from API:', versionErr);
         dct = await fetchDCTFromAPI(targetId);
+        if (isIncompleteDCT(dct)) {
+          setIsUpdating(true);
+          setData(null);
+          setRawDCT(dct && typeof dct === 'object' ? dct : null);
+          setFlaskDCT(null);
+          setError(null);
+          return;
+        }
         try {
           const v = await fetchVersion();
+          if (Number(v.updating) === 1) {
+            setIsUpdating(true);
+            setData(null);
+            setError(null);
+            return;
+          }
           saveCachedDCT(targetId, dct, v.gen);
         } catch {
           // Skip cache save if version still fails
         }
       }
+
+      if (isIncompleteDCT(dct)) {
+        setIsUpdating(true);
+        setData(null);
+        setRawDCT(dct && typeof dct === 'object' ? dct : null);
+        setFlaskDCT(null);
+        setError(null);
+        return;
+      }
+
+      // Season rollover: browser last saw GW≠1, now DCT is GW1 → ask for ID, do not show rank yet.
+      // Preseason alone does not trigger this (only curgw === 1 after a prior non-1 GW).
+      const curgw = typeof dct.curgw === 'number' ? dct.curgw : 0;
+      if (shouldForceIdOnGw1Flip(curgw)) {
+        setAwaitingGw1Id(true);
+        setAwaitingGw1IdState(true);
+        setCurrentManagerId(null);
+        setData(null);
+        setRawDCT(null);
+        setFlaskDCT(null);
+        setError(null);
+        setIsUpdating(false);
+        return;
+      }
+
+      setIsUpdating(false);
       
       // Store raw DCT for debug display
       setRawDCT(dct);
@@ -221,11 +313,21 @@ export function FPLDataProvider({ children }: FPLDataProviderProps) {
         eventsDistilled,
       });
       setData(transformedData);
+      recordSeenCurgw(curgw);
+      setFailedManagerIdHint(null);
+      setError(null);
 
     } catch (e) {
       console.error('[FPL] Error loading data:', e);
-      setError(e instanceof Error ? e.message : 'Failed to load FPL data');
+      const message = e instanceof Error ? e.message : 'Failed to load FPL data';
+      setIsUpdating(false);
+      setError(message);
       setData(null);
+      setRawDCT(null);
+      setFlaskDCT(null);
+      // Keep stored ID so user can retry or change it — do not force re-onboarding on transient errors
+      setFailedManagerIdHint(targetId);
+      throw (e instanceof Error ? e : new Error(message));
     } finally {
       setIsLoading(false);
       setHasLoadedOnce(true);
@@ -234,16 +336,33 @@ export function FPLDataProvider({ children }: FPLDataProviderProps) {
 
   // Load a new manager by ID. Pass { persist: false } when loading from URL so it doesn't overwrite stored ID.
   const loadManager = useCallback(async (id: number, options?: { persist?: boolean }): Promise<void> => {
+    // Explicit ID entry after GW1 flip (or normal onboarding) clears the gate
+    if (readAwaitingGw1Id()) {
+      confirmGw1IdEntry();
+      setAwaitingGw1IdState(false);
+    }
     setCurrentManagerId(id);
+    setError(null);
     await loadData(id, options);
   }, [loadData]);
 
   // Restore manager from localStorage (used when visiting / without URL id)
   const restoreStoredManager = useCallback(async (): Promise<void> => {
+    // Already waiting for GW1 ID re-entry — do not auto-load stored ID
+    if (readAwaitingGw1Id()) {
+      setAwaitingGw1IdState(true);
+      setCurrentManagerId(null);
+      setHasLoadedOnce(true);
+      return;
+    }
     const stored = getStoredManagerId();
     if (stored) {
       setCurrentManagerId(stored);
-      await loadData(stored, { persist: true });
+      try {
+        await loadData(stored, { persist: true });
+      } catch {
+        // Keep stored ID; Index shows error + Change ID
+      }
     } else {
       setCurrentManagerId(null);
       setHasLoadedOnce(true);
@@ -254,11 +373,13 @@ export function FPLDataProvider({ children }: FPLDataProviderProps) {
   const clearManagerId = useCallback(() => {
     removeManagerId();
     setCurrentManagerId(null);
+    setFailedManagerIdHint(null);
     setRawDCT(null);
     setFlaskDCT(null);
     setData(null);
     setHasLoadedOnce(false);
     setError(null);
+    setIsUpdating(false);
   }, []);
 
   // Mark as loaded when no stored ID (Index handles all loading based on URL)
@@ -268,21 +389,33 @@ export function FPLDataProvider({ children }: FPLDataProviderProps) {
     }
   }, [hasLoadedOnce, currentManagerId]);
 
+  // While livedata rebuilds, poll version/DCT until placeholder or full data arrives
+  useEffect(() => {
+    if (!isUpdating || !currentManagerId) return;
+    const id = window.setInterval(() => {
+      void loadData(currentManagerId).catch(() => {});
+    }, UPDATING_POLL_MS);
+    return () => window.clearInterval(id);
+  }, [isUpdating, currentManagerId, loadData]);
+
   const contextValue = useMemo<FPLDataContextValue>(() => ({
     data,
     isLoading,
     error,
+    isUpdating,
+    awaitingGw1Id,
     managerId: currentManagerId,
     needsOnboarding: currentManagerId === null,
     rawDCT,
-    refreshData: () => loadData(),
+    refreshData: () => { void loadData().catch(() => {}); },
     loadManager,
     restoreStoredManager,
     clearManagerId,
+    storedManagerIdHint: failedManagerIdHint ?? getStoredManagerId(),
     staticData,
     flaskDCT,
     rawGames,
-  }), [data, isLoading, error, currentManagerId, rawDCT, loadData, loadManager, restoreStoredManager, clearManagerId, staticData, flaskDCT, rawGames]);
+  }), [data, isLoading, error, isUpdating, awaitingGw1Id, currentManagerId, rawDCT, loadData, loadManager, restoreStoredManager, clearManagerId, staticData, flaskDCT, rawGames, failedManagerIdHint]);
 
   return (
     <FPLDataContext.Provider value={contextValue}>

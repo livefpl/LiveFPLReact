@@ -60,14 +60,13 @@ import { cn } from '@/lib/utils';
 
 const LOGO_BASE = 'https://livefpl.us/figures/new_logos2';
 const TABLE_PAGE_SIZES = [10, 20, 30, 40] as const;
-const TARGET_H = 1;
-const TARGET_M = 30;
+const PRICE_CHANGE_TZ = 'Europe/London';
 const WATCHLIST_KEY = 'livefpl_prices_watchlist';
 const SUMMARY_SHOW_PERCENTAGES_KEY = 'livefpl_prices_summary_show_percentages';
 const EO_CUTOFF = 0.1; // percent ownership threshold for "low owned" in summary (mobile parity)
 const ELITE_EO_URL = 'https://livefpl.us/elite.json';
 
-type MainTab = 'table' | 'summary' | 'top-transfers' | 'past-changes' | 'accuracy';
+type MainTab = 'table' | 'summary' | 'top-transfers' | 'past-changes';
 type TableSubTab = 'all' | 'watchlist' | 'my-team';
 
 type SortKey = 'name' | 'team' | 'progressNow' | 'prediction' | 'progressPerHr';
@@ -84,20 +83,84 @@ function normalizeForSearch(s: string): string {
     .replace(/[''\-]/g, '');
 }
 
+/** Calendar Y-M-D (and optional H:M:S) for an instant in a given IANA zone. */
+function zonedParts(date: Date, timeZone: string) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+      .formatToParts(date)
+      .filter((p) => p.type !== 'literal')
+      .map((p) => [p.type, p.value])
+  );
+  let hour = Number(parts.hour);
+  if (hour === 24) hour = 0;
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    hour,
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+}
+
+/** UTC Date for a wall-clock time in `timeZone` (handles BST/GMT). */
+function zonedLocalToUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second: number,
+  timeZone: string
+): Date {
+  const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  const asZone = zonedParts(utcGuess, timeZone);
+  const asLocalMs = Date.UTC(
+    asZone.year,
+    asZone.month - 1,
+    asZone.day,
+    asZone.hour,
+    asZone.minute,
+    asZone.second
+  );
+  return new Date(utcGuess.getTime() - (asLocalMs - utcGuess.getTime()));
+}
+
+/** Next midnight UK time (Europe/London) — FPL price-change window. */
+function nextUkMidnight(now: Date): Date {
+  const { year, month, day } = zonedParts(now, PRICE_CHANGE_TZ);
+  let midnight = zonedLocalToUtc(year, month, day, 0, 0, 0, PRICE_CHANGE_TZ);
+  if (now.getTime() >= midnight.getTime()) {
+    const nextDay = new Date(Date.UTC(year, month - 1, day + 1));
+    midnight = zonedLocalToUtc(
+      nextDay.getUTCFullYear(),
+      nextDay.getUTCMonth() + 1,
+      nextDay.getUTCDate(),
+      0,
+      0,
+      0,
+      PRICE_CHANGE_TZ
+    );
+  }
+  return midnight;
+}
+
 function useCountdown() {
   const [left, setLeft] = useState({ h: 0, m: 0, s: 0 });
 
   useEffect(() => {
-    const nextTargetUTC = (now: Date) => {
-      const t = new Date(
-        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), TARGET_H, TARGET_M, 0, 0)
-      );
-      return now >= t ? new Date(t.getTime() + 86400e3) : t;
-    };
-
     const tick = () => {
       const now = new Date();
-      const target = nextTargetUTC(now);
+      const target = nextUkMidnight(now);
       const ms = Math.max(0, target.getTime() - now.getTime());
       const total = Math.floor(ms / 1000);
       setLeft({
@@ -392,7 +455,6 @@ const Prices2Content = () => {
   const [myTeamModalError, setMyTeamModalError] = useState('');
   const [myTeamModalSubmitting, setMyTeamModalSubmitting] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const [founderDialogOpen, setFounderDialogOpen] = useState(false);
   const [boughtValuesMap, setBoughtValuesMap] = useState<BoughtValuesMap>({});
   const [sellHintModalOpen, setSellHintModalOpen] = useState(false);
   const [sellHintModalPlayer, setSellHintModalPlayer] = useState<PricePlayer | SummaryPlayer | null>(null);
@@ -765,21 +827,12 @@ const Prices2Content = () => {
                 </span>
               </div>
               <p className="text-center text-[10px] md:text-xs text-muted-foreground">
-                {t('prices.stickyTaglineBefore')}
-                <button
-                  type="button"
-                  onClick={() => setFounderDialogOpen(true)}
-                  className="underline underline-offset-2 hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 rounded text-muted-foreground"
-                  aria-label={t('prices.founderTitle')}
-                >
-                  {t('prices.stickyTaglineRagabolly')}
-                </button>
-                {t('prices.stickyTaglineAfter')}
+                {t('prices.stickyTaglineFromFpl')}
               </p>
             </div>
           </section>
 
-          {/* Tabs: Table | Summary | Trends | Past | Accuracy — one line, scrollable */}
+          {/* Tabs: Table | Summary | Trends | Past — one line, scrollable */}
           <nav
             className="flex flex-nowrap overflow-x-auto scrollbar-hide border-t border-border bg-background text-foreground px-3 sm:px-6 py-1.5 md:py-0"
             aria-label="Price sections"
@@ -790,7 +843,6 @@ const Prices2Content = () => {
                 ['summary', t('prices.summary')],
                 ['top-transfers', t('prices.tabTrends')],
                 ['past-changes', t('prices.tabPast')],
-                ['accuracy', t('prices.accuracy')],
               ] as const
             ).map(([tab, label]) => (
               <button
@@ -811,27 +863,6 @@ const Prices2Content = () => {
             ))}
           </nav>
         </div>
-
-        {/* Founder info dialog */}
-        <Dialog open={founderDialogOpen} onOpenChange={setFounderDialogOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>{t('prices.founderTitle')}</DialogTitle>
-              <DialogDescription asChild>
-                <div className="text-muted-foreground text-sm space-y-2">
-                  <p>{t('prices.founderDescription')}</p>
-                  <p>
-                    {t('prices.founderReachOut')}
-                    <a href="mailto:livefpl@gmail.com" className="text-primary underline underline-offset-2 hover:no-underline">
-                      livefpl@gmail.com
-                    </a>
-                    .
-                  </p>
-                </div>
-              </DialogDescription>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>
 
         <div ref={tabContentRef} className="container max-w-6xl px-4 sm:px-6 scroll-mt-28 md:scroll-mt-24">
 
@@ -1157,7 +1188,11 @@ const Prices2Content = () => {
                         <SelectTrigger id="filter-team" className="w-full">
                           <SelectValue placeholder={t('prices.allTeams')} />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent
+                          side="bottom"
+                          collisionPadding={{ top: 88, bottom: 16, left: 8, right: 8 }}
+                          className="max-h-[min(24rem,calc(100dvh-7rem))]"
+                        >
                           <SelectItem value="__all__">{t('prices.allTeams')}</SelectItem>
                           {TEAM_IDS.filter((id) => TEAMS[id]).map((id) => (
                             <SelectItem key={id} value={TEAMS[id]!}>{TEAMS[id]}</SelectItem>
@@ -1288,7 +1323,12 @@ const Prices2Content = () => {
                             <SelectTrigger className="h-8 sm:h-9 min-w-[80px] max-w-[120px] sm:max-w-[140px] border-slate-600 bg-slate-800 text-white text-[10px] sm:text-xs [&>span]:truncate">
                               <SelectValue placeholder={t('prices.allTeams')} />
                             </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent
+                            side="bottom"
+                            align="start"
+                            collisionPadding={{ top: 88, bottom: 16, left: 8, right: 8 }}
+                            className="max-h-[min(24rem,calc(100dvh-7rem))]"
+                          >
                             <SelectItem value="__all__">{t('prices.allTeams')}</SelectItem>
                             {TEAM_IDS.filter((id) => TEAMS[id]).map((id) => (
                               <SelectItem key={id} value={TEAMS[id]!}>{TEAMS[id]}</SelectItem>
@@ -1690,27 +1730,6 @@ const Prices2Content = () => {
             </>
           )}
 
-          {mainTab === 'accuracy' && (
-            <>
-              {!isPremium && <LeaderboardAtf />}
-            <section className="animate-fade-in mb-10">
-              <StoryDivider title={t('prices.accuracy')} />
-              <div className="bg-card rounded-xl border border-border p-6 text-center">
-                <p className="text-muted-foreground mb-2">{t('prices.checkAccuracy')}</p>
-                <p className="text-xs text-muted-foreground mb-4">{t('prices.accuracyDisclaimer')}</p>
-                <a
-                  href="https://www.whatthef.pl/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90"
-                >
-                  {t('prices.accuracy')} → whatthef.pl
-                </a>
-              </div>
-            </section>
-            </>
-          )}
-
           {/* When viewing any tab other than Transfer Trends: ad then Transfer Trends below */}
           {mainTab !== 'top-transfers' && (
             <>
@@ -1809,36 +1828,6 @@ const Prices2Content = () => {
           {/* Ad after Transfer Trends when that tab is selected */}
           {mainTab === 'top-transfers' && !isPremium && <MedRectBtf slot={6} />}
           {!isPremium && <InContentAd />}
-
-          {/* Understanding FPL Price Changes */}
-          <StoryDivider title={t('prices.understanding')} />
-
-          <section className="animate-fade-in prose prose-sm dark:prose-invert max-w-none mb-10" style={{ animationDelay: '140ms' }}>
-            <div className="bg-card rounded-xl border border-border p-4 md:p-6 text-foreground text-sm">
-              <p className="mb-4">
-                In principle, FPL price changes are caused by the number of transfers in/out for players. When the player's
-                net transfers exceed a positive fixed threshold, he should rise by +£0.1. That rise threshold decreases every
-                gameweek to account for dead teams. Price falls (-£0.1 at a time) require the net transfers to be below a
-                certain percentage of the player's ownership. Wildcard and Freehit transfers don't count towards either price
-                change. That's the FPL algorithm, as we know it, in a nutshell.
-              </p>
-              <p className="mb-4">
-                However, predicting FPL price changes involves several challenges. Even with accurate data on wildcard
-                percentages and transfer volumes, the exact workings of the FPL price change algorithm are not all clear.
-              </p>
-              <h3 className="text-base font-bold mt-6 mb-2">Key Areas of Uncertainty</h3>
-              <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
-                <li><strong>Predicting Live Wildcard Usage</strong> — Chip transfers don't affect price changes; predictors must estimate which transfers count.</li>
-                <li><strong>Transfers Across Game Weeks</strong> — After deadline, FPL discards a percentage of valid transfers; exact figures are uncertain.</li>
-                <li><strong>Impact of Flag Changes</strong> — Red/yellow/no-flag transitions affect locking periods and thresholds in complex ways.</li>
-                <li><strong>Special Players</strong> — Some players (e.g. Solanke, Haaland) have shown resistance to predictions.</li>
-              </ul>
-              <p className="mt-4 text-muted-foreground">
-                LiveFPL uses data-driven approaches and machine learning to improve predictions. Check our full predictor on{' '}
-                <a href="https://www.livefpl.net/prices" className="text-primary hover:underline">LiveFPL</a> for live data.
-              </p>
-            </div>
-          </section>
 
           {/* DGW notice */}
           <section className="animate-fade-in" style={{ animationDelay: '160ms' }}>
